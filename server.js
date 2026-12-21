@@ -1,5 +1,6 @@
 
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
@@ -9,8 +10,9 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const DB_PATH = path.join(__dirname, 'shop.db');
 
-// CẤU HÌNH SHOP & NGÂN HÀNG NHẬN TIỀN (Thay bằng thông tin của bạn)
-const ADMIN_PASS = 'Vkak1903@'; // Đổi mật khẩu admin trước khi chạy thật
+// CẤU HÌNH SHOP & NGÂN HÀNG NHẬN TIỀN
+const ADMIN_PASS = process.env.ADMIN_PASS || 'Vkak1903@';
+const AUTH_SECRET = process.env.AUTH_SECRET || crypto.createHash('sha256').update(ADMIN_PASS + ':aov-secret').digest('hex');
 const BANK_CONFIG = {
   bankId: 'MB',
   accountNo: '39999999991903',
@@ -19,6 +21,11 @@ const BANK_CONFIG = {
 
 app.use(express.json());
 app.use(express.static(__dirname));
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
 let db;
 
 function saveDb() {
@@ -50,6 +57,49 @@ function runSql(sql, params = [], shouldSave = true) {
   return { lastID: row ? row.id : null };
 }
 
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(password, stored) {
+  const parts = String(stored || '').split(':');
+  if (parts.length !== 2) return false;
+  const [salt, key] = parts;
+  const derived = crypto.scryptSync(String(password), salt, 64);
+  const keyBuf = Buffer.from(key, 'hex');
+  if (derived.length !== keyBuf.length) return false;
+  return crypto.timingSafeEqual(derived, keyBuf);
+}
+
+function signToken(payload) {
+  const data = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig = crypto.createHmac('sha256', AUTH_SECRET).update(data).digest('base64url');
+  return `${data}.${sig}`;
+}
+
+function verifyToken(token) {
+  if (!token || !token.includes('.')) return null;
+  const [data, sig] = token.split('.');
+  const expected = crypto.createHmac('sha256', AUTH_SECRET).update(data).digest('base64url');
+  if (sig.length !== expected.length) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+    if (parsed.exp && Date.now() > parsed.exp) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function getCustomerFromReq(req) {
+  const auth = req.headers.authorization || '';
+  if (!auth.startsWith('Bearer ')) return null;
+  return verifyToken(auth.slice(7).trim());
+}
+
 async function initDb() {
   const SQL = await initSqlJs();
   if (fs.existsSync(DB_PATH)) {
@@ -58,6 +108,16 @@ async function initDb() {
   } else {
     db = new SQL.Database();
   }
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS customers (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      contact TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
 
   db.run(`
     CREATE TABLE IF NOT EXISTS accounts (
@@ -76,16 +136,104 @@ async function initDb() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       order_code TEXT UNIQUE NOT NULL,
       account_id INTEGER NOT NULL,
+      customer_id INTEGER,
       contact TEXT NOT NULL,
       amount INTEGER NOT NULL,
       status TEXT DEFAULT 'pending',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY(account_id) REFERENCES accounts(id)
+      FOREIGN KEY(account_id) REFERENCES accounts(id),
+      FOREIGN KEY(customer_id) REFERENCES customers(id)
     )
   `);
 
+  // Tương thích nếu DB cũ chưa có cột customer_id
+  const cols = queryAll(`PRAGMA table_info(orders)`);
+  if (!cols.some((c) => c.name === 'customer_id')) {
+    db.run(`ALTER TABLE orders ADD COLUMN customer_id INTEGER`);
+  }
+
   saveDb();
 }
+
+// --- API ĐĂNG KÝ / ĐĂNG NHẬP KHÁCH HÀNG ---
+app.post('/api/auth/register', (req, res) => {
+  try {
+    const { name, contact, password } = req.body || {};
+    const cleanName = String(name || '').trim();
+    const cleanContact = String(contact || '').trim().toLowerCase();
+    const rawPass = String(password || '');
+
+    if (!cleanName || !cleanContact || rawPass.length < 6) {
+      return res.status(400).json({ error: 'Nhập đủ tên, SĐT/Email và mật khẩu (>= 6 ký tự)' });
+    }
+
+    const exists = queryOne(`SELECT id FROM customers WHERE contact = ?`, [cleanContact]);
+    if (exists) {
+      return res.status(409).json({ error: 'SĐT/Email này đã được đăng ký' });
+    }
+
+    const passwordHash = hashPassword(rawPass);
+    const result = runSql(
+      `INSERT INTO customers (name, contact, password_hash) VALUES (?, ?, ?)`,
+      [cleanName, cleanContact, passwordHash],
+      true
+    );
+
+    const token = signToken({
+      id: result.lastID,
+      name: cleanName,
+      contact: cleanContact,
+      exp: Date.now() + 7 * 24 * 60 * 60 * 1000
+    });
+
+    res.json({
+      success: true,
+      token,
+      customer: { id: result.lastID, name: cleanName, contact: cleanContact }
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/auth/login', (req, res) => {
+  try {
+    const { contact, password } = req.body || {};
+    const cleanContact = String(contact || '').trim().toLowerCase();
+    const customer = queryOne(`SELECT * FROM customers WHERE contact = ?`, [cleanContact]);
+
+    if (!customer || !verifyPassword(password, customer.password_hash)) {
+      return res.status(401).json({ error: 'Sai thông tin đăng nhập hoặc mật khẩu' });
+    }
+
+    const token = signToken({
+      id: customer.id,
+      name: customer.name,
+      contact: customer.contact,
+      exp: Date.now() + 7 * 24 * 60 * 60 * 1000
+    });
+
+    res.json({
+      success: true,
+      token,
+      customer: { id: customer.id, name: customer.name, contact: customer.contact }
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/auth/me', (req, res) => {
+  const customer = getCustomerFromReq(req);
+  if (!customer) return res.status(401).json({ error: 'Chưa đăng nhập' });
+  const orders = queryAll(
+    `SELECT o.order_code, o.amount, o.status, o.created_at, a.title
+     FROM orders o JOIN accounts a ON o.account_id = a.id
+     WHERE o.customer_id = ? ORDER BY o.id DESC`,
+    [customer.id]
+  );
+  res.json({ customer: { id: customer.id, name: customer.name, contact: customer.contact }, orders });
+});
 
 // --- API CÔNG KHAI (KHÁCH HÀNG) ---
 app.get('/api/accounts', (req, res) => {
@@ -101,8 +249,11 @@ app.get('/api/accounts', (req, res) => {
 
 app.post('/api/orders', (req, res) => {
   try {
+    const customer = getCustomerFromReq(req);
     const { account_id, contact } = req.body || {};
-    if (!account_id || !contact) {
+    const finalContact = String(contact || customer?.contact || '').trim();
+
+    if (!account_id || !finalContact) {
       return res.status(400).json({ error: 'Thiếu thông tin' });
     }
 
@@ -117,8 +268,8 @@ app.post('/api/orders', (req, res) => {
     const orderCode = 'ACC' + Math.floor(100000 + Math.random() * 900000);
     runSql(`UPDATE accounts SET status = 'reserved' WHERE id = ?`, [account_id], false);
     runSql(
-      `INSERT INTO orders (order_code, account_id, contact, amount) VALUES (?, ?, ?, ?)`,
-      [orderCode, acc.id, contact, acc.price],
+      `INSERT INTO orders (order_code, account_id, customer_id, contact, amount) VALUES (?, ?, ?, ?, ?)`,
+      [orderCode, acc.id, customer ? customer.id : null, finalContact, acc.price],
       true
     );
 
@@ -165,9 +316,14 @@ app.get('/api/admin/data', checkAdmin, (req, res) => {
   try {
     const accounts = queryAll(`SELECT * FROM accounts ORDER BY id DESC`);
     const orders = queryAll(
-      `SELECT o.*, a.title FROM orders o JOIN accounts a ON o.account_id = a.id ORDER BY o.id DESC`
+      `SELECT o.*, a.title, c.name AS customer_name
+       FROM orders o
+       JOIN accounts a ON o.account_id = a.id
+       LEFT JOIN customers c ON o.customer_id = c.id
+       ORDER BY o.id DESC`
     );
-    res.json({ accounts, orders });
+    const customers = queryAll(`SELECT id, name, contact, created_at FROM customers ORDER BY id DESC`);
+    res.json({ accounts, orders, customers });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

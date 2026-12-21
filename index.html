@@ -1,570 +1,249 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ANH KIỆT SHOP AOV — Shop Acc Liên Quân Uy Tín</title>
+  <title>ANH KIỆT SHOP AOV — Phông Nền Xanh Nước</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --bg: #070b14;
-      --surface: #0e1626;
-      --surface-2: #152036;
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --gold: #f59e0b;
-      --gold-2: #fbbf24;
-      --cyan: #38bdf8;
-      --green: #22c55e;
-      --danger: #ef4444;
-    }
-    * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: Inter, system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(900px 420px at 50% -80px, rgba(245, 158, 11, 0.18), transparent 65%),
-        radial-gradient(700px 360px at 85% 0%, rgba(56, 189, 248, 0.14), transparent 60%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+        radial-gradient(1000px 460px at 15% -60px, rgba(34, 211, 238, 0.28), transparent 60%),
+        radial-gradient(900px 420px at 88% 8%, rgba(14, 165, 233, 0.25), transparent 62%),
+        linear-gradient(180deg, #06283d 0%, #041c2c 52%, #02101a 100%);
+      color: #e0f7fa;
+      min-height: 100vh;
     }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
+    .glass {
+      background: rgba(6, 40, 61, 0.72);
       backdrop-filter: blur(12px);
-      background: rgba(7, 11, 20, 0.85);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 12px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      font-size: 18px;
-    }
-    .brand-badge {
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: linear-gradient(135deg, var(--gold), #ea580c);
-      color: #0b0f19;
-      font-size: 11px;
-      font-weight: 900;
-    }
-    .nav-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .btn {
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: 0.15s ease;
-    }
-    .btn:hover { border-color: rgba(251, 191, 36, 0.5); transform: translateY(-1px); }
-    .btn-gold {
-      background: linear-gradient(135deg, var(--gold-2), var(--gold));
-      color: #111827;
-      border: none;
-      font-weight: 800;
-    }
-    .btn-green {
-      background: linear-gradient(135deg, #4ade80, var(--green));
-      color: #052e16;
-      border: none;
-      font-weight: 800;
-    }
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px 16px 56px; }
-    .hero {
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 28px 24px;
-      background: linear-gradient(135deg, rgba(21, 32, 54, 0.95), rgba(14, 22, 38, 0.9));
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 20px;
-      align-items: center;
-    }
-    .hero h1 { margin: 6px 0 10px; font-size: clamp(24px, 3.6vw, 36px); line-height: 1.15; }
-    .hero p { margin: 0; color: var(--muted); font-size: 14px; }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
-    .stat {
-      background: rgba(7, 11, 20, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .stat b { display: block; font-size: 16px; color: var(--gold-2); }
-    .stat span { font-size: 12px; color: var(--muted); }
-    .lookup-panel {
-      background: rgba(7, 11, 20, 0.7);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .lookup-panel h3 { margin: 0 0 8px; font-size: 15px; }
-    .row { display: flex; gap: 8px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-    }
-    .toolbar {
-      margin-top: 24px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip {
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .chip.active {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: var(--gold);
-      color: var(--gold-2);
-      font-weight: 700;
-    }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-    .filters input, .filters select { width: auto; min-width: 170px; }
-    .grid {
-      margin-top: 18px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 16px;
-    }
-    .acc-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: 0.18s ease;
-    }
-    .acc-card:hover { border-color: rgba(56, 189, 248, 0.5); transform: translateY(-3px); }
-    .acc-thumb {
-      height: 128px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: linear-gradient(135deg, #1d2b4f, #0f172a 60%, #2a190d);
-      border-bottom: 1px solid var(--border);
-    }
-    .pill {
-      align-self: flex-start;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(34, 197, 94, 0.18);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.35);
-    }
-    .acc-code { font-size: 12px; color: var(--muted); }
-    .acc-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
-    .acc-title { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
-    .acc-desc { color: var(--muted); font-size: 13px; flex: 1; margin: 0 0 12px; }
-    .acc-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-    .price { font-size: 18px; font-weight: 800; color: var(--gold-2); }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(2, 6, 23, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 520px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      max-height: 90vh;
-      overflow: auto;
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .modal-head h3 { margin: 0; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .qr-wrap { text-align: center; margin-top: 12px; }
-    .qr-wrap img { max-width: 240px; border-radius: 12px; background: #fff; padding: 8px; }
-    .order-row { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-    .toast {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      z-index: 80;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--gold);
-      color: var(--text);
-      font-size: 13px;
-      display: none;
-    }
-    @media (max-width: 820px) {
-      .hero { grid-template-columns: 1fr; }
+      border: 1px solid rgba(103, 232, 249, 0.2);
     }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <span class="brand-badge">AOV</span>
-        <span>ANH KIỆT SHOP</span>
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass border-b border-cyan-400/20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="font-extrabold text-xl tracking-wide text-cyan-300">ANH KIỆT SHOP AOV</span>
+        <span class="text-xs px-2.5 py-0.5 rounded-full bg-cyan-400/15 text-cyan-200 border border-cyan-300/30">
+          Zalo hỗ trợ: 0988883148
+        </span>
       </div>
-      <div class="nav-actions">
-        <span id="userBadge" style="font-size:13px;color:var(--muted)">Khách vãng lai</span>
-        <button class="btn" id="btnAuth" onclick="openModal('authModal')">Đăng nhập / Đăng ký</button>
-        <button class="btn" id="btnOrders" onclick="openOrdersModal()" style="display:none">Đơn của tôi</button>
-        <button class="btn" id="btnLogout" onclick="logout()" style="display:none">Thoát</button>
-        <a class="btn btn-gold" href="/admin.html">Quản trị</a>
-      </div>
+      <nav class="flex flex-wrap items-center gap-2.5 text-sm font-medium text-cyan-100">
+        <button data-cat="all" class="nav-btn px-2.5 py-1 rounded bg-cyan-400/20 text-cyan-200">Trang chủ</button>
+        <button data-cat="skin" class="nav-btn px-2.5 py-1 rounded hover:bg-cyan-400/15">Acc skin hot</button>
+        <button data-cat="rank" class="nav-btn px-2.5 py-1 rounded hover:bg-cyan-400/15">Acc rank cao thủ</button>
+        <button data-cat="reg" class="nav-btn px-2.5 py-1 rounded hover:bg-cyan-400/15">Acc reg</button>
+        <span id="userBadge" class="text-xs text-cyan-300/80 px-1">Khách vãng lai</span>
+        <button id="btnAuth" class="px-3 py-1.5 rounded-lg bg-sky-700/70 hover:bg-sky-600 text-white">Đăng nhập</button>
+        <button id="btnLogout" class="hidden px-3 py-1.5 rounded-lg bg-sky-900 hover:bg-sky-800 text-cyan-100">Thoát</button>
+        <a href="/admin.html" class="px-3 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold">Admin</a>
+      </nav>
     </div>
-  </div>
+  </header>
 
-  <div class="wrap">
-    <section class="hero">
-      <div>
-        <span class="pill">GIAO ACC TỰ ĐỘNG SAU DUYỆT</span>
-        <h1>Kho Acc Liên Quân Mobile Chuẩn Rank, Giá Tốt</h1>
-        <p>Thanh toán nhanh qua VietQR MB Bank, lưu lịch sử đơn theo tài khoản khách hàng và tra cứu mã đơn tức thì.</p>
-        <div class="stats">
-          <div class="stat"><b id="statCount">0</b><span>Acc đang mở bán</span></div>
-          <div class="stat"><b>VietQR</b><span>MB Bank 24/7</span></div>
-          <div class="stat"><b>Hỗ trợ</b><span>Tra cứu mã ACC</span></div>
-        </div>
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
+    <!-- Banner -->
+    <section class="rounded-2xl glass p-6 flex flex-wrap gap-5 justify-between items-center shadow-lg shadow-cyan-950/60">
+      <div class="space-y-1.5 max-w-2xl">
+        <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-teal-400/20 text-teal-200 border border-teal-300/30">
+          VietQR MB Bank • Giao Acc Sau Duyệt
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Kho Acc Liên Quân Mobile — Phiên Bản Xanh Nước</h1>
+        <p class="text-sm text-cyan-100/80">
+          Lọc theo danh mục và khoảng giá, đăng ký tài khoản lưu lịch sử đơn, quét mã QR đúng nội dung <b>ACCxxxxxx</b> và tra cứu thông tin nhanh.
+        </p>
       </div>
-
-      <div class="lookup-panel">
-        <h3>Tra cứu đơn hàng</h3>
-        <div class="row">
-          <input id="lookupInput" placeholder="Nhập mã đơn (VD: ACC123456)" />
-          <button class="btn btn-gold" onclick="lookupOrder()">Kiểm tra</button>
-        </div>
-        <div id="lookupBox" style="margin-top:10px;font-size:13px;color:var(--muted)"></div>
+      <div class="flex gap-2 w-full sm:w-auto">
+        <input id="lookupCode" placeholder="Mã đơn (VD: ACC123456)" class="px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-cyan-300/25 text-sm text-white w-full sm:w-52 focus:outline-none focus:border-cyan-300" />
+        <button id="btnLookup" class="px-4 py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-sm shrink-0">Tra cứu</button>
       </div>
     </section>
 
-    <div class="toolbar">
-      <div class="chips" id="categoryChips">
-        <button class="chip active" data-cat="" onclick="selectCat(this, '')">Tất cả</button>
-        <button class="chip" data-cat="VIP" onclick="selectCat(this, 'VIP')">Acc VIP</button>
-        <button class="chip" data-cat="RANK" onclick="selectCat(this, 'RANK')">Acc Rank</button>
-        <button class="chip" data-cat="SKIN" onclick="selectCat(this, 'SKIN')">Nhiều Skin</button>
-      </div>
-      <div class="filters">
-        <input id="searchInput" placeholder="Tìm tên acc, mô tả..." oninput="renderAccounts()" />
-        <select id="sortSelect" onchange="renderAccounts()">
-          <option value="new">Mới nhất</option>
-          <option value="asc">Giá thấp → cao</option>
-          <option value="desc">Giá cao → thấp</option>
-        </select>
-      </div>
-    </div>
+    <div id="lookupBox" class="hidden rounded-xl glass p-4 text-sm"></div>
 
-    <div class="grid" id="accountsGrid"></div>
-  </div>
+    <!-- Bộ lọc giá -->
+    <section>
+      <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-300 mb-3">Chọn acc theo giá</h2>
+      <div id="priceFilters" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+    </section>
 
-  <!-- Modal Đăng ký / Đăng nhập -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="authTitle">Đăng nhập khách hàng</h3>
-        <button class="btn" onclick="closeModal('authModal')">Đóng</button>
+    <!-- Danh sách acc -->
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold text-white">Danh sách nick Liên Quân</h2>
+        <span id="countLabel" class="text-sm text-cyan-200/80"></span>
       </div>
-      <div class="row" style="margin-bottom:12px">
-        <button class="btn btn-gold" style="flex:1" onclick="setAuthTab('login')">Đăng nhập</button>
-        <button class="btn" style="flex:1" onclick="setAuthTab('register')">Đăng ký</button>
+      <div id="accGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- Modal mua / QR -->
+  <div id="modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="mTitle" class="font-bold text-lg text-cyan-300"></h3>
+        <button id="closeModal" class="text-cyan-200 hover:text-white text-2xl leading-none">&times;</button>
       </div>
-      <div class="field" id="regNameField" style="display:none">
-        <label>Họ tên / Biệt danh</label>
-        <input id="regName" placeholder="Nguyễn Văn A" />
-      </div>
-      <div class="field">
-        <label>SĐT / Email / Zalo</label>
-        <input id="authContact" placeholder="0901234567 hoặc email" />
-      </div>
-      <div class="field">
-        <label>Mật khẩu (>= 6 ký tự)</label>
-        <input id="authPassword" type="password" placeholder="••••••" />
-      </div>
-      <button class="btn btn-green" style="width:100%;justify-content:center" onclick="submitAuth()">Xác nhận</button>
-      <div id="authErr" style="color:#fca5a5;font-size:13px;margin-top:8px"></div>
+      <div id="mBody" class="text-sm text-cyan-50 space-y-3"></div>
     </div>
   </div>
 
-  <!-- Modal Chi tiết & Mua Acc -->
-  <div class="modal-backdrop" id="buyModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="buyTitle">Chi tiết tài khoản</h3>
-        <button class="btn" onclick="closeModal('buyModal')">Đóng</button>
+  <!-- Modal đăng nhập / đăng ký -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-cyan-300">Tài khoản khách hàng</h3>
+        <button id="closeAuth" class="text-cyan-200 hover:text-white text-2xl leading-none">&times;</button>
       </div>
-      <div id="buyBody"></div>
+      <div class="flex gap-2">
+        <button id="tabLogin" class="flex-1 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold text-sm">Đăng nhập</button>
+        <button id="tabReg" class="flex-1 py-1.5 rounded-lg bg-sky-900/80 text-cyan-100 text-sm">Đăng ký</button>
+      </div>
+      <input id="regName" placeholder="Họ tên / biệt danh" class="hidden w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-cyan-300/25 text-sm" />
+      <input id="authContact" placeholder="SĐT / Email / Zalo" class="w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-cyan-300/25 text-sm" />
+      <input id="authPass" type="password" placeholder="Mật khẩu (>= 6 ký tự)" class="w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-cyan-300/25 text-sm" />
+      <button id="submitAuth" class="w-full py-2.5 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-sm">Xác nhận</button>
+      <p id="authMsg" class="text-xs text-rose-300"></p>
     </div>
   </div>
-
-  <!-- Modal Đơn của tôi -->
-  <div class="modal-backdrop" id="ordersModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>Lịch sử đơn hàng của bạn</h3>
-        <button class="btn" onclick="closeModal('ordersModal')">Đóng</button>
-      </div>
-      <div id="myOrdersList"></div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
 
   <script>
     const TOKEN_KEY = 'aov_customer_token';
-    let allAccounts = [];
-    let selectedCat = '';
+    const PRICE_RANGES = [
+      { label: 'Tất cả mức giá', min: 0, max: Infinity },
+      { label: 'Dưới 100k', min: 0, max: 100000 },
+      { label: '100k - 200k', min: 100000, max: 200000 },
+      { label: '200k - 300k', min: 200000, max: 300000 },
+      { label: '300k - 500k', min: 300000, max: 500000 },
+      { label: 'Trên 500k', min: 500000, max: Infinity },
+    ];
+    const HERO_IMAGES = {
+      skin: 'https://static.wikia.nocookie.net/strikeofkings_gamepedia_en/images/4/46/Violet_Splash_Art.jpg/revision/latest/scale-to-width-down/1280?cb=20260125084539',
+      rank: 'https://static.wikia.nocookie.net/strikeofkings_gamepedia_en/images/3/3f/Nakroth_Splash_Art.jpg/revision/latest/scale-to-width-down/1920?cb=20201224121203',
+      reg: 'https://static.wikia.nocookie.net/strikeofkings_gamepedia_en/images/5/5e/Murad_Outlaw.png/revision/latest/scale-to-width-down/1200?cb=20180317082415',
+    };
+
+    let accounts = [];
+    let customer = null;
+    let activeRange = PRICE_RANGES[0];
+    let activeCat = 'all';
     let authMode = 'login';
-    let currentCustomer = null;
 
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => { el.style.display = 'none'; }, 2600);
-    }
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function fmtVnd(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
-    function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
-    function setToken(t) { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); }
+    const fmt = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
+    const getToken = () => localStorage.getItem(TOKEN_KEY) || '';
+    const setToken = (t) => t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY);
 
-    function setAuthTab(mode) {
-      authMode = mode;
-      document.getElementById('authTitle').textContent = mode === 'register' ? 'Đăng ký tài khoản khách' : 'Đăng nhập khách hàng';
-      document.getElementById('regNameField').style.display = mode === 'register' ? 'block' : 'none';
-      document.getElementById('authErr').textContent = '';
+    function heroImg(acc) {
+      const cat = String(acc.category || '').toLowerCase();
+      if (cat.includes('skin')) return HERO_IMAGES.skin;
+      if (cat.includes('rank')) return HERO_IMAGES.rank;
+      return HERO_IMAGES.reg;
     }
 
-    async function submitAuth() {
-      const contact = document.getElementById('authContact').value.trim();
-      const password = document.getElementById('authPassword').value;
-      const name = document.getElementById('regName').value.trim();
-      const url = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
-      const payload = authMode === 'register' ? { name, contact, password } : { contact, password };
-
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+    function renderFilters() {
+      const wrap = document.getElementById('priceFilters');
+      wrap.innerHTML = '';
+      PRICE_RANGES.forEach((r) => {
+        const btn = document.createElement('button');
+        const active = r === activeRange;
+        btn.className = `p-2.5 rounded-xl border text-left transition ${
+          active
+            ? 'bg-cyan-400/20 border-cyan-300 text-cyan-100'
+            : 'glass hover:border-cyan-300/50 text-cyan-200/80'
+        }`;
+        btn.innerHTML = `<div class="text-xs font-bold">${r.label}</div><div class="text-[11px] opacity-75">Nhấn để lọc</div>`;
+        btn.onclick = () => { activeRange = r; renderFilters(); renderAccs(); };
+        wrap.appendChild(btn);
       });
-      const data = await res.json();
-      if (!res.ok) {
-        document.getElementById('authErr').textContent = data.error || 'Xác thực thất bại';
-        return;
-      }
-      setToken(data.token);
-      closeModal('authModal');
-      toast(authMode === 'register' ? 'Đăng ký thành công!' : 'Đăng nhập thành công!');
-      await loadMe();
     }
 
-    function logout() {
-      setToken('');
-      currentCustomer = null;
-      document.getElementById('userBadge').textContent = 'Khách vãng lai';
-      document.getElementById('btnAuth').style.display = 'inline-flex';
-      document.getElementById('btnOrders').style.display = 'none';
-      document.getElementById('btnLogout').style.display = 'none';
-      toast('Đã đăng xuất');
+    function renderAccs() {
+      const list = accounts.filter((a) => {
+        const cat = String(a.category || '').toLowerCase();
+        const matchCat = activeCat === 'all' || cat.includes(activeCat);
+        const price = Number(a.price || 0);
+        return matchCat && price >= activeRange.min && price <= activeRange.max;
+      });
+      document.getElementById('countLabel').textContent = `${list.length} tài khoản`;
+      const grid = document.getElementById('accGrid');
+      grid.innerHTML = list.map((a) => `
+        <article class="rounded-2xl glass overflow-hidden flex flex-col hover:border-cyan-300/60 transition">
+          <div class="relative h-36 bg-sky-950">
+            <img src="${heroImg(a)}" alt="${a.title}" class="w-full h-full object-cover" onerror="this.classList.add('hidden')" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-sky-950/20 to-transparent p-3 flex items-end justify-between">
+              <span class="text-cyan-200 font-extrabold text-sm">AOV #${a.id}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-teal-400/20 text-teal-200 border border-teal-300/30">${a.category || 'AOV'}</span>
+            </div>
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between space-y-3">
+            <div class="text-xs text-cyan-100/90 space-y-1">
+              <div class="font-bold text-white text-sm">${a.title}</div>
+              <p class="text-cyan-200/75 line-clamp-2">${a.description || 'Acc sạch, hỗ trợ kiểm tra đơn.'}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-cyan-300/15">
+              <span class="font-extrabold text-cyan-300">${fmt(a.price)}</span>
+              <button onclick="openBuy(${a.id})" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-400 hover:bg-cyan-300 text-slate-950">
+                Mua / QR
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('') || '<p class="text-cyan-200/70 col-span-full">Chưa có tài khoản phù hợp bộ lọc.</p>';
+    }
+
+    async function loadAccounts() {
+      try {
+        const res = await fetch('/api/accounts');
+        const data = await res.json();
+        accounts = Array.isArray(data) ? data : [];
+      } catch {
+        accounts = [];
+      }
+      renderAccs();
     }
 
     async function loadMe() {
       const token = getToken();
-      if (!token) return null;
+      if (!token) return;
       const res = await fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + token } });
-      if (!res.ok) { logout(); return null; }
+      if (!res.ok) { setToken(''); return; }
       const data = await res.json();
-      currentCustomer = data.customer;
-      document.getElementById('userBadge').textContent = 'Xin chào, ' + data.customer.name;
-      document.getElementById('btnAuth').style.display = 'none';
-      document.getElementById('btnOrders').style.display = 'inline-flex';
-      document.getElementById('btnLogout').style.display = 'inline-flex';
-      return data;
+      customer = data.customer;
+      document.getElementById('userBadge').textContent = 'Xin chào, ' + customer.name;
+      document.getElementById('btnAuth').classList.add('hidden');
+      document.getElementById('btnLogout').classList.remove('hidden');
     }
 
-    async function openOrdersModal() {
-      const data = await loadMe();
-      const box = document.getElementById('myOrdersList');
-      if (!data || !data.orders?.length) {
-        box.innerHTML = '<p style="color:var(--muted)">Bạn chưa có đơn hàng nào.</p>';
-      } else {
-        box.innerHTML = data.orders.map(o => `
-          <div class="order-row">
-            <div><b>${o.order_code}</b> — ${o.title}</div>
-            <div style="color:var(--muted)">${fmtVnd(o.amount)} • Trạng thái: <b>${o.status}</b></div>
-          </div>
-        `).join('');
-      }
-      openModal('ordersModal');
-    }
-
-    function selectCat(el, cat) {
-      selectedCat = cat;
-      document.querySelectorAll('#categoryChips .chip').forEach(c => c.classList.remove('active'));
-      el.classList.add('active');
-      renderAccounts();
-    }
-
-    async function loadAccounts() {
-      const res = await fetch('/api/accounts');
-      const data = await res.json();
-      allAccounts = Array.isArray(data) ? data : [];
-      document.getElementById('statCount').textContent = allAccounts.length;
-      renderAccounts();
-    }
-
-    function renderAccounts() {
-      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const sort = document.getElementById('sortSelect').value;
-      let list = allAccounts.filter(a => {
-        const matchCat = !selectedCat || String(a.category || '').toUpperCase().includes(selectedCat);
-        const matchQ = !q || `${a.title} ${a.category} ${a.description || ''}`.toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-      if (sort === 'asc') list.sort((a, b) => a.price - b.price);
-      if (sort === 'desc') list.sort((a, b) => b.price - a.price);
-
-      const grid = document.getElementById('accountsGrid');
-      if (!list.length) {
-        grid.innerHTML = '<div style="color:var(--muted)">Không có tài khoản phù hợp bộ lọc.</div>';
-        return;
-      }
-      grid.innerHTML = list.map(a => `
-        <article class="acc-card">
-          <div class="acc-thumb">
-            <span class="pill">SẴN SÀNG</span>
-            <div class="acc-code">Mã #${a.id} • ${a.category || 'AOV'}</div>
-          </div>
-          <div class="acc-body">
-            <h3 class="acc-title">${a.title}</h3>
-            <p class="acc-desc">${a.description || 'Acc sạch, thông tin rõ ràng, hỗ trợ kiểm tra đơn.'}</p>
-            <div class="acc-foot">
-              <span class="price">${fmtVnd(a.price)}</span>
-              <button class="btn btn-gold" onclick="openBuy(${a.id})">Xem & Mua</button>
-            </div>
-          </div>
-        </article>
-      `).join('');
-    }
-
-    function openBuy(id) {
-      const acc = allAccounts.find(x => x.id === id);
+    window.openBuy = (id) => {
+      const acc = accounts.find((x) => x.id === id);
       if (!acc) return;
-      document.getElementById('buyTitle').textContent = acc.title;
-      document.getElementById('buyBody').innerHTML = `
-        <p style="color:var(--muted);margin-top:0">${acc.description || 'Không có mô tả thêm.'}</p>
-        <p>Danh mục: <b>${acc.category || 'AOV'}</b> — Giá: <b style="color:var(--gold-2)">${fmtVnd(acc.price)}</b></p>
-        <div class="field">
-          <label>Thông tin liên hệ nhận đơn (SĐT / Zalo / FB)</label>
-          <input id="buyContact" value="${currentCustomer?.contact || ''}" placeholder="Nhập SĐT hoặc Zalo" />
-        </div>
-        <button class="btn btn-green" style="width:100%;justify-content:center" onclick="createOrder(${acc.id})">Tạo đơn & Lấy mã QR</button>
+      document.getElementById('mTitle').textContent = acc.title;
+      document.getElementById('mBody').innerHTML = `
+        <p class="text-cyan-100/80">${acc.description || 'Không có mô tả.'}</p>
+        <p>Giá: <b class="text-cyan-300">${fmt(acc.price)}</b></p>
+        <input id="buyContact" value="${customer?.contact || ''}" placeholder="Nhập SĐT / Zalo nhận đơn" class="w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-cyan-300/25 text-sm" />
+        <button onclick="createOrder(${acc.id})" class="w-full py-2.5 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold">
+          Tạo đơn & lấy QR
+        </button>
       `;
-      openModal('buyModal');
-    }
+      const modal = document.getElementById('modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
 
-    async function createOrder(accountId) {
+    window.createOrder = async (accountId) => {
       const contact = (document.getElementById('buyContact')?.value || '').trim();
-      if (!contact) return toast('Vui lòng nhập thông tin liên hệ');
+      if (!contact) return alert('Nhập thông tin liên hệ');
       const headers = { 'Content-Type': 'application/json' };
-      const token = getToken();
-      if (token) headers.Authorization = 'Bearer ' + token;
-
+      if (getToken()) headers.Authorization = 'Bearer ' + getToken();
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers,
-        body: JSON.stringify({ account_id: accountId, contact })
+        body: JSON.stringify({ account_id: accountId, contact }),
       });
       const data = await res.json();
-      if (!res.ok) return toast(data.error || 'Không thể tạo đơn');
-
-      document.getElementById('buyBody').innerHTML = `
-        <p>Đã giữ chỗ đơn <b style="color:var(--gold-2)">${data.order_code}</b></p>
-        <p>Số tiền: <b>${fmtVnd(data.amount)}</b></p>
-        <div class="row" style="margin-bottom:8px">
-          <input readonly value="${data.order_code}" />
-          <button class="btn" onclick="navigator.clipboard?.writeText('${data.order_code}');toast('Đã copy mã đơn')">Copy</button>
-        </div>
-        <div class="qr-wrap"><img src="${data.qr_url}" alt="QR VietQR" /></div>
-        <button class="btn btn-gold" style="width:100%;justify-content:center;margin-top:12px" onclick="document.getElementById('lookupInput').value='${data.order_code}';closeModal('buyModal');lookupOrder()">Kiểm tra trạng thái đơn</button>
-      `;
-      loadAccounts();
-    }
-
-    async function lookupOrder() {
-      const code = (document.getElementById('lookupInput').value || '').trim();
-      if (!code) return;
-      const res = await fetch('/api/orders/' + encodeURIComponent(code));
-      const data = await res.json();
-      const box = document.getElementById('lookupBox');
-      if (!res.ok) {
-        box.innerHTML = `<span style="color:#fca5a5">${data.error || 'Không tìm thấy đơn'}</span>`;
-        return;
-      }
-      box.innerHTML = `
-        <div><b>${data.order_code}</b> — ${data.title} (${fmtVnd(data.amount)})</div>
-        <div>Trạng thái: <b>${data.status}</b></div>
-        <div>${data.credentials ? 'Thông tin acc: <code>' + data.credentials + '</code>' : 'Đang chờ duyệt thanh toán'}</div>
-      `;
-    }
-
-    loadAccounts();
-    loadMe();
-  </script>
-</body>
-</html>
+      if (!res.ok) return alert(data.error || 'Lỗi tạo đơn');
+      document.getElementById('m

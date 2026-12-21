@@ -1,86 +1,81 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin - Quản Lý Shop Acc</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; max-width: 900px; margin: 0 auto; }
-    input, textarea, button { padding: 8px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #fff; margin: 4px 0; }
-    button { background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; }
-    .box { background: #1e293b; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-    th, td { border-bottom: 1px solid #334155; padding: 8px; text-align: left; }
-    .ok { background: #22c55e; } .cancel { background: #ef4444; color: #fff; }
-  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-  <h2>Trang Quản Trị (<a href="/" style="color:#38bdf8;">Về Shop</a>)</h2>
-  <div class="box">
-    <input id="pass" type="password" placeholder="Nhập mật khẩu admin (mặc định: admin123)" value="admin123" />
-    <button onclick="loadData()">Đăng nhập / Tải dữ liệu</button>
-  </div>
-
-  <div id="adminPanel" style="display:none;">
-    <div class="box">
-      <h3>Đăng Acc Mới</h3>
-      <input id="title" placeholder="Tên acc (VD: Acc Liên Quân #01)" style="width:100%" />
-      <input id="category" placeholder="Danh mục (VD: Liên Quân)" style="width:49%" />
-      <input id="price" type="number" placeholder="Giá (VNĐ)" style="width:49%" />
-      <input id="description" placeholder="Mô tả ngắn (rank, skin...)" style="width:100%" />
-      <textarea id="credentials" placeholder="Thông tin bảo mật giao khách (VD: tk: user1 | mk: pass123)" style="width:100%" rows="2"></textarea>
-      <button onclick="addAcc()">+ Thêm Acc</button>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <h1 class="text-xl font-bold text-cyan-300">Trang Quản Trị (<a href="/" class="underline text-sm text-slate-300">Về shop</a>)</h1>
+      <div class="flex gap-2">
+        <input id="adminPass" type="password" placeholder="Mật khẩu Admin" class="px-3 py-2 rounded bg-slate-900 border border-slate-700 text-sm" />
+        <button onclick="loadAdmin()" class="px-4 py-2 rounded bg-cyan-400 text-slate-950 font-bold text-sm">Đăng nhập / Tải dữ liệu</button>
+      </div>
     </div>
 
-    <div class="box">
-      <h3>Danh Sách Đơn Hàng</h3>
-      <table id="ordersTable"></table>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <div class="space-y-2">
+        <h2 class="font-bold text-cyan-300">Danh sách luồng CSKH</h2>
+        <div id="threadList" class="space-y-1 text-sm max-h-72 overflow-y-auto"></div>
+      </div>
+      <div class="md:col-span-2 space-y-3">
+        <div class="flex gap-2">
+          <input id="replyThread" value="ZALO_0369331428" class="flex-1 px-3 py-2 rounded bg-slate-950 border border-slate-700 text-sm" />
+          <button onclick="loadThread()" class="px-3 py-2 rounded bg-slate-800 text-sm">Xem chat</button>
+        </div>
+        <div id="adminChatBox" class="h-52 overflow-y-auto rounded bg-slate-950 border border-slate-800 p-3 space-y-2 text-sm"></div>
+        <div class="flex gap-2">
+          <input id="replyText" placeholder="Nhập câu trả lời CSKH..." class="flex-1 px-3 py-2 rounded bg-slate-950 border border-slate-700 text-sm" />
+          <button onclick="sendReply()" class="px-4 py-2 rounded bg-teal-400 text-slate-950 font-bold text-sm">Trả lời</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
-    const headers = () => ({ 'Content-Type': 'application/json', 'x-admin-pass': document.getElementById('pass').value });
+    const pass = () => document.getElementById('adminPass').value.trim();
 
-    async function loadData() {
-      const res = await fetch('/api/admin/data', { headers: headers() });
-      if (!res.ok) return alert('Sai mật khẩu!');
+    async function loadAdmin() {
+      const res = await fetch('/api/admin/data', { headers: { 'x-admin-pass': pass() } });
+      if (!res.ok) return alert('Sai mật khẩu Admin');
       const data = await res.json();
-      document.getElementById('adminPanel').style.display = 'block';
-      document.getElementById('ordersTable').innerHTML = `
-        <tr><th>Mã đơn</th><th>Acc</th><th>Liên hệ</th><th>Giá</th><th>Trạng thái</th><th>Hành động</th></tr>
-        ${data.orders.map(o => `
-          <tr>
-            <td>${o.order_code}</td><td>${o.title}</td><td>${o.contact}</td>
-            <td>${o.amount.toLocaleString('vi-VN')}đ</td><td>${o.status}</td>
-            <td>
-              ${o.status === 'pending' ? `
-                <button class="ok" onclick="actionOrder(${o.id}, 'approve')">Duyệt</button>
-                <button class="cancel" onclick="actionOrder(${o.id}, 'cancel')">Hủy</button>
-              ` : 'Xong'}
-            </td>
-          </tr>
-        `).join('')}
-      `;
+      document.getElementById('threadList').innerHTML = (data.threads || [])
+        .map((t) => `<button onclick="selectThread('${t.thread_key}')" class="block w-full text-left px-3 py-2 rounded bg-slate-950 hover:bg-slate-800">${t.thread_key}</button>`)
+        .join('') || '<div class="text-slate-400">Chưa có luồng chat</div>';
+      loadThread();
     }
 
-    async function addAcc() {
-      await fetch('/api/admin/accounts', {
-        method: 'POST', headers: headers(),
-        body: JSON.stringify({
-          title: document.getElementById('title').value,
-          category: document.getElementById('category').value,
-          price: document.getElementById('price').value,
-          description: document.getElementById('description').value,
-          credentials: document.getElementById('credentials').value
-        })
+    function selectThread(key) {
+      document.getElementById('replyThread').value = key;
+      loadThread();
+    }
+
+    async function loadThread() {
+      const key = encodeURIComponent(document.getElementById('replyThread').value.trim());
+      const res = await fetch('/api/admin/support/messages?thread=' + key, { headers: { 'x-admin-pass': pass() } });
+      if (!res.ok) return;
+      const rows = await res.json();
+      const box = document.getElementById('adminChatBox');
+      box.innerHTML = rows.map((r) => `<div><b class="text-cyan-300">${r.sender}:</b> ${r.message}</div>`).join('') || '<div class="text-slate-500">Trống</div>';
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendReply() {
+      const thread_key = document.getElementById('replyThread').value.trim();
+      const message = document.getElementById('replyText').value.trim();
+      if (!message) return;
+      const res = await fetch('/api/admin/support/reply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pass': pass() },
+        body: JSON.stringify({ thread_key, message }),
       });
-      alert('Đã thêm acc!');
-      loadData();
-    }
-
-    async function actionOrder(id, action) {
-      await fetch(`/api/admin/orders/${id}/${action}`, { method: 'POST', headers: headers() });
-      loadData();
+      if (!res.ok) return alert('Lỗi gửi');
+      document.getElementById('replyText').value = '';
+      loadThread();
     }
   </script>
 </body>
-</html>S
+</html>

@@ -10,7 +10,7 @@ const PORT = process.env.PORT || 3000;
 const DB_PATH = path.join(__dirname, 'shop.db');
 
 // CẤU HÌNH SHOP & NGÂN HÀNG NHẬN TIỀN (Thay bằng thông tin của bạn)
-const ADMIN_PASS = 'admin123'; // Đổi mật khẩu admin trước khi chạy thật
+const ADMIN_PASS = 'Vkak1903@'; // Đổi mật khẩu admin trước khi chạy thật
 const BANK_CONFIG = {
   bankId: 'MB',
   accountNo: '39999999991903',

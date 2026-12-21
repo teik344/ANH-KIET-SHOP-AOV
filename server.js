@@ -13,8 +13,8 @@ const DB_PATH = path.join(__dirname, 'shop.db');
 const ADMIN_PASS = 'admin123'; // Đổi mật khẩu admin trước khi chạy thật
 const BANK_CONFIG = {
   bankId: 'MB',
-  accountNo: '0123456789',
-  accountName: 'NGUYEN VAN A'
+  accountNo: '39999999991903',
+  accountName: 'VO KHANG ANH KIET'
 };
 
 app.use(express.json());

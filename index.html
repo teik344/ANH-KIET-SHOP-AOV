@@ -22,20 +22,21 @@
   </style>
 </head>
 <body>
-  <!-- Header -->
   <header class="sticky top-0 z-30 glass border-b border-cyan-400/20">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <span class="font-extrabold text-xl tracking-wide text-cyan-300">ANH KIỆT SHOP AOV</span>
-        <span class="text-xs px-2.5 py-0.5 rounded-full bg-cyan-400/15 text-cyan-200 border border-cyan-300/30">
-          Zalo hỗ trợ: 0369331428
-        </span>
+        <a href="https://zalo.me/0369331428" target="_blank" rel="noopener noreferrer"
+           class="text-xs px-2.5 py-0.5 rounded-full bg-cyan-400/15 text-cyan-200 border border-cyan-300/30 hover:bg-cyan-400/25">
+          Zalo: 0369331428
+        </a>
       </div>
-      <nav class="flex flex-wrap items-center gap-2.5 text-sm font-medium text-cyan-100">
+      <nav class="flex flex-wrap items-center gap-2 text-sm font-medium text-cyan-100">
         <button data-cat="all" class="nav-btn px-2.5 py-1 rounded bg-cyan-400/20 text-cyan-200">Trang chủ</button>
         <button data-cat="skin" class="nav-btn px-2.5 py-1 rounded hover:bg-cyan-400/15">Acc skin hot</button>
         <button data-cat="rank" class="nav-btn px-2.5 py-1 rounded hover:bg-cyan-400/15">Acc rank cao thủ</button>
         <button data-cat="reg" class="nav-btn px-2.5 py-1 rounded hover:bg-cyan-400/15">Acc reg</button>
+        <a href="#cskh" class="px-2.5 py-1 rounded hover:bg-cyan-400/15 text-teal-200">CSKH</a>
         <span id="userBadge" class="text-xs text-cyan-300/80 px-1">Khách vãng lai</span>
         <button id="btnAuth" class="px-3 py-1.5 rounded-lg bg-sky-700/70 hover:bg-sky-600 text-white">Đăng nhập</button>
         <button id="btnLogout" class="hidden px-3 py-1.5 rounded-lg bg-sky-900 hover:bg-sky-800 text-cyan-100">Thoát</button>
@@ -45,7 +46,6 @@
   </header>
 
   <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
-    <!-- Banner -->
     <section class="rounded-2xl glass p-6 flex flex-wrap gap-5 justify-between items-center shadow-lg shadow-cyan-950/60">
       <div class="space-y-1.5 max-w-2xl">
         <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-teal-400/20 text-teal-200 border border-teal-300/30">
@@ -57,26 +57,69 @@
         </p>
       </div>
       <div class="flex gap-2 w-full sm:w-auto">
-        <input id="lookupCode" placeholder="Mã đơn (VD: ACC123456)" class="px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-cyan-300/25 text-sm text-white w-full sm:w-52 focus:outline-none focus:border-cyan-300" />
+        <input id="lookupCode" placeholder="Mã đơn (VD: ACC123456)" class="px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-cyan-300/25 text-sm text-white w-full sm:w-52" />
         <button id="btnLookup" class="px-4 py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-sm shrink-0">Tra cứu</button>
       </div>
     </section>
 
     <div id="lookupBox" class="hidden rounded-xl glass p-4 text-sm"></div>
 
-    <!-- Bộ lọc giá -->
     <section>
       <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-300 mb-3">Chọn acc theo giá</h2>
       <div id="priceFilters" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
     </section>
 
-    <!-- Danh sách acc -->
     <section>
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-lg font-bold text-white">Danh sách nick Liên Quân</h2>
         <span id="countLabel" class="text-sm text-cyan-200/80"></span>
       </div>
       <div id="accGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- CSKH Chat trực tiếp + Zalo -->
+    <section id="cskh" class="rounded-2xl glass p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-cyan-400/20 text-cyan-200 border border-cyan-300/30">
+              CSKH Trực Tiếp
+            </span>
+            <h2 class="text-xl font-extrabold text-white mt-1">Chat Hỗ Trợ Ngay Trên Web</h2>
+          </div>
+          <div class="flex gap-2">
+            <input id="chatThread" value="ZALO_0369331428" placeholder="Mã đơn (ACC...) hoặc SĐT/Zalo"
+              class="px-3 py-1.5 rounded-lg bg-slate-950/75 border border-cyan-300/25 text-xs text-white w-44" />
+            <button onclick="loadSupport()" class="px-3 py-1.5 rounded-lg bg-sky-800 hover:bg-sky-700 text-xs font-bold">Tải chat</button>
+          </div>
+        </div>
+
+        <div id="chatBox" class="h-60 overflow-y-auto rounded-xl bg-slate-950/75 border border-cyan-300/20 p-3 space-y-2 text-sm">
+          <div class="text-xs text-cyan-200/70">Đang tải tin nhắn...</div>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="chatInput" placeholder="Nhập câu hỏi hoặc mã đơn cần hỗ trợ..."
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-cyan-300/25 text-sm text-white" />
+          <button onclick="sendSupport()" class="px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-sm">Gửi</button>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-slate-950/65 border border-cyan-300/20 p-4 space-y-3 self-start">
+        <div class="text-xs text-cyan-300 uppercase font-bold">Thông tin liên hệ</div>
+        <div class="text-sm">Zalo / SĐT: <b class="text-white">0369331428</b></div>
+        <div class="text-xs text-cyan-200/75">Ngân hàng: MB Bank • VO KHANG ANH KIET</div>
+        <div class="flex gap-2 pt-1">
+          <a href="https://zalo.me/0369331428" target="_blank" rel="noopener noreferrer"
+             class="flex-1 text-center py-2 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-xs">
+            Mở Zalo 0369331428
+          </a>
+          <button onclick="navigator.clipboard?.writeText('0369331428');alert('Đã copy 0369331428')"
+                  class="px-3 py-2 rounded-lg bg-sky-900 hover:bg-sky-800 text-cyan-100 font-semibold text-xs">
+            Copy
+          </button>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -103,7 +146,7 @@
         <button id="tabReg" class="flex-1 py-1.5 rounded-lg bg-sky-900/80 text-cyan-100 text-sm">Đăng ký</button>
       </div>
       <input id="regName" placeholder="Họ tên / biệt danh" class="hidden w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-cyan-300/25 text-sm" />
-      <input id="authContact" placeholder="SĐT / Email / Zalo (VD: 0369331428)" class="w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-cyan-300/25 text-sm" />
+      <input id="authContact" placeholder="Zalo / SĐT / Email (VD: 0369331428)" class="w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-cyan-300/25 text-sm" />
       <input id="authPass" type="password" placeholder="Mật khẩu (>= 6 ký tự)" class="w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-cyan-300/25 text-sm" />
       <button id="submitAuth" class="w-full py-2.5 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-sm">Xác nhận</button>
       <p id="authMsg" class="text-xs text-rose-300"></p>
@@ -112,6 +155,7 @@
 
   <script>
     const TOKEN_KEY = 'aov_customer_token';
+    const ZALO_PHONE = '0369331428';
     const PRICE_RANGES = [
       { label: 'Tất cả mức giá', min: 0, max: Infinity },
       { label: 'Dưới 100k', min: 0, max: 100000 },
@@ -134,7 +178,9 @@
 
     const fmt = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
     const getToken = () => localStorage.getItem(TOKEN_KEY) || '';
-    const setToken = (t) => t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY);
+    const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
+    const escapeHtml = (s) =>
+      String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
     function heroImg(acc) {
       const cat = String(acc.category || '').toLowerCase();
@@ -150,9 +196,7 @@
         const btn = document.createElement('button');
         const active = r === activeRange;
         btn.className = `p-2.5 rounded-xl border text-left transition ${
-          active
-            ? 'bg-cyan-400/20 border-cyan-300 text-cyan-100'
-            : 'glass hover:border-cyan-300/50 text-cyan-200/80'
+          active ? 'bg-cyan-400/20 border-cyan-300 text-cyan-100' : 'glass hover:border-cyan-300/50 text-cyan-200/80'
         }`;
         btn.innerHTML = `<div class="text-xs font-bold">${r.label}</div><div class="text-[11px] opacity-75">Nhấn để lọc</div>`;
         btn.onclick = () => { activeRange = r; renderFilters(); renderAccs(); };
@@ -172,16 +216,16 @@
       grid.innerHTML = list.map((a) => `
         <article class="rounded-2xl glass overflow-hidden flex flex-col hover:border-cyan-300/60 transition">
           <div class="relative h-36 bg-sky-950">
-            <img src="${heroImg(a)}" alt="${a.title}" class="w-full h-full object-cover" onerror="this.classList.add('hidden')" />
+            <img src="${heroImg(a)}" alt="${escapeHtml(a.title)}" class="w-full h-full object-cover" onerror="this.classList.add('hidden')" />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-sky-950/20 to-transparent p-3 flex items-end justify-between">
               <span class="text-cyan-200 font-extrabold text-sm">AOV #${a.id}</span>
-              <span class="text-[11px] px-2 py-0.5 rounded bg-teal-400/20 text-teal-200 border border-teal-300/30">${a.category || 'AOV'}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-teal-400/20 text-teal-200 border border-teal-300/30">${escapeHtml(a.category || 'AOV')}</span>
             </div>
           </div>
           <div class="p-3.5 flex-1 flex flex-col justify-between space-y-3">
             <div class="text-xs text-cyan-100/90 space-y-1">
-              <div class="font-bold text-white text-sm">${a.title}</div>
-              <p class="text-cyan-200/75 line-clamp-2">${a.description || 'Acc sạch, hỗ trợ kiểm tra đơn.'}</p>
+              <div class="font-bold text-white text-sm">${escapeHtml(a.title)}</div>
+              <p class="text-cyan-200/75 line-clamp-2">${escapeHtml(a.description || 'Acc sạch, hỗ trợ kiểm tra đơn.')}</p>
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-cyan-300/15">
               <span class="font-extrabold text-cyan-300">${fmt(a.price)}</span>
@@ -222,9 +266,9 @@
       if (!acc) return;
       document.getElementById('mTitle').textContent = acc.title;
       document.getElementById('mBody').innerHTML = `
-        <p class="text-cyan-100/80">${acc.description || 'Không có mô tả.'}</p>
+        <p class="text-cyan-100/80">${escapeHtml(acc.description || 'Không có mô tả.')}</p>
         <p>Giá: <b class="text-cyan-300">${fmt(acc.price)}</b></p>
-        <input id="buyContact" value="${customer?.contact || ''}" placeholder="Nhập SĐT / Zalo nhận đơn (VD: 0369331428)" class="w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-cyan-300/25 text-sm" />
+        <input id="buyContact" value="${escapeHtml(customer?.contact || '')}" placeholder="Nhập Zalo / SĐT nhận đơn (VD: ${ZALO_PHONE})" class="w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-cyan-300/25 text-sm" />
         <button onclick="createOrder(${acc.id})" class="w-full py-2.5 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold">
           Tạo đơn & lấy QR
         </button>
@@ -246,12 +290,51 @@
       });
       const data = await res.json();
       if (!res.ok) return alert(data.error || 'Lỗi tạo đơn');
+      document.getElementById('chatThread').value = data.order_code;
+      loadSupport();
       document.getElementById('mBody').innerHTML = `
         <p>Mã đơn: <b class="text-cyan-300">${data.order_code}</b> — <b>${fmt(data.amount)}</b></p>
         <img src="${data.qr_url}" alt="QR VietQR" class="mx-auto max-w-[220px] rounded-xl bg-white p-2" />
         <p class="text-xs text-cyan-200/80 text-center">Nội dung CK: <b>${data.order_code}</b></p>
+        <a href="https://zalo.me/${ZALO_PHONE}" target="_blank" rel="noopener noreferrer"
+           class="block text-center py-2 rounded-lg bg-cyan-400/20 border border-cyan-300/40 text-cyan-200 text-xs font-semibold">
+          Cần duyệt nhanh? Nhắn Zalo ${ZALO_PHONE}
+        </a>
       `;
       loadAccounts();
+    };
+
+    window.loadSupport = async () => {
+      const thread = encodeURIComponent((document.getElementById('chatThread')?.value || 'ZALO_0369331428').trim());
+      const res = await fetch('/api/support/messages?thread=' + thread);
+      const rows = await res.json();
+      const box = document.getElementById('chatBox');
+      if (!Array.isArray(rows) || !rows.length) {
+        box.innerHTML = '<div class="text-xs text-cyan-200/70">Chưa có tin nhắn cho mã này. Nhắn tin để CSKH hỗ trợ.</div>';
+        return;
+      }
+      box.innerHTML = rows.map((r) => `
+        <div class="p-2.5 rounded-lg ${r.sender === 'admin' ? 'bg-teal-950/85 border border-teal-400/35' : 'bg-sky-950/85 border border-cyan-400/25'}">
+          <div class="text-[11px] text-cyan-300 font-bold">${r.sender === 'admin' ? 'CSKH Shop' : 'Bạn'} • ${escapeHtml(r.created_at || '')}</div>
+          <div class="text-white mt-0.5">${escapeHtml(r.message)}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    };
+
+    window.sendSupport = async () => {
+      const input = document.getElementById('chatInput');
+      const message = (input.value || '').trim();
+      const thread_key = (document.getElementById('chatThread')?.value || 'ZALO_0369331428').trim();
+      if (!message) return;
+      const res = await fetch('/api/support/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ thread_key, message }),
+      });
+      if (!res.ok) return alert('Gửi tin nhắn thất bại');
+      input.value = '';
+      await loadSupport();
     };
 
     document.getElementById('closeModal').onclick = () => {
@@ -267,14 +350,8 @@
       document.getElementById('authModal').classList.add('hidden');
       document.getElementById('authModal').classList.remove('flex');
     };
-    document.getElementById('tabLogin').onclick = () => {
-      authMode = 'login';
-      document.getElementById('regName').classList.add('hidden');
-    };
-    document.getElementById('tabReg').onclick = () => {
-      authMode = 'register';
-      document.getElementById('regName').classList.remove('hidden');
-    };
+    document.getElementById('tabLogin').onclick = () => { authMode = 'login'; document.getElementById('regName').classList.add('hidden'); };
+    document.getElementById('tabReg').onclick = () => { authMode = 'register'; document.getElementById('regName').classList.remove('hidden'); };
     document.getElementById('submitAuth').onclick = async () => {
       const contact = document.getElementById('authContact').value.trim();
       const password = document.getElementById('authPass').value;
@@ -291,11 +368,7 @@
       document.getElementById('authModal').classList.remove('flex');
       loadMe();
     };
-    document.getElementById('btnLogout').onclick = () => {
-      setToken('');
-      customer = null;
-      location.reload();
-    };
+    document.getElementById('btnLogout').onclick = () => { setToken(''); customer = null; location.reload(); };
     document.getElementById('btnLookup').onclick = async () => {
       const code = document.getElementById('lookupCode').value.trim();
       if (!code) return;
@@ -303,9 +376,9 @@
       const data = await res.json();
       const box = document.getElementById('lookupBox');
       box.classList.remove('hidden');
-      if (!res.ok) return (box.innerHTML = `<span class="text-rose-300">${data.error}</span>`);
-      box.innerHTML = `<b>${data.order_code}</b> — ${data.title} (${fmt(data.amount)}) • Trạng thái: <b>${data.status}</b>` +
-        (data.credentials ? `<div class="mt-1 text-teal-200">Acc: <code>${data.credentials}</code></div>` : '');
+      if (!res.ok) return (box.innerHTML = `<span class="text-rose-300">${escapeHtml(data.error)}</span>`);
+      box.innerHTML = `<b>${data.order_code}</b> — ${escapeHtml(data.title)} (${fmt(data.amount)}) • Trạng thái: <b>${data.status}</b>` +
+        (data.credentials ? `<div class="mt-1 text-teal-200">Acc: <code>${escapeHtml(data.credentials)}</code></div>` : '');
     };
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.onclick = () => {
@@ -319,6 +392,8 @@
     renderFilters();
     loadAccounts();
     loadMe();
+    loadSupport();
+    setInterval(loadSupport, 4000);
   </script>
 </body>
 </html>

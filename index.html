@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AccStore - Shop Bán Acc Thật</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #334155; padding-bottom: 15px; margin-bottom: 20px; }
+    h1 { color: #38bdf8; margin: 0; }
+    a { color: #94a3b8; text-decoration: none; font-size: 14px; }
+    .lookup { display: flex; gap: 8px; margin-bottom: 20px; background: #1e293b; padding: 12px; border-radius: 8px; }
+    input { flex: 1; padding: 8px 12px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; }
+    button { background: #38bdf8; color: #0f172a; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 15px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 15px; display: flex; flex-direction: column; }
+    .badge { font-size: 12px; background: #0ea5e933; color: #38bdf8; padding: 3px 8px; border-radius: 4px; width: fit-content; }
+    .price { color: #22c55e; font-size: 20px; font-weight: bold; margin: 10px 0; }
+    .modal { position: fixed; inset: 0; background: #000000aa; display: none; align-items: center; justify-content: center; padding: 15px; }
+    .modal.show { display: flex; }
+    .modal-box { background: #1e293b; padding: 20px; border-radius: 10px; max-width: 400px; width: 100%; text-align: center; }
+    .modal-box img { max-width: 240px; border-radius: 8px; margin: 10px 0; background: #fff; padding: 5px; }
+    .cred-box { background: #0f172a; padding: 12px; border-radius: 6px; border: 1px dashed #22c55e; color: #22c55e; font-family: monospace; margin-top: 10px; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AccStore</h1>
+      <a href="/admin.html">Trang Admin →</a>
+    </header>
+
+    <div class="lookup">
+      <input id="lookupCode" placeholder="Nhập mã đơn (VD: ACC123456) để xem acc đã mua..." />
+      <button onclick="checkOrder()">Tra cứu đơn</button>
+    </div>
+    <div id="lookupResult" style="margin-bottom:20px;"></div>
+
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- Modal thanh toán -->
+  <div class="modal" id="payModal">
+    <div class="modal-box">
+      <h3 id="modalTitle"></h3>
+      <div id="step1">
+        <p style="color:#94a3b8;font-size:14px;">Nhập Email hoặc Zalo để lưu thông tin hỗ trợ:</p>
+        <input id="contactInput" placeholder="email@gmail.com / 09xx..." style="width:100%;box-sizing:border-box;margin-bottom:10px;" />
+        <button onclick="createOrder()" style="width:100%;">Tạo mã QR thanh toán</button>
+      </div>
+      <div id="step2" style="display:none;">
+        <p>Quét mã VietQR để thanh toán đúng số tiền & nội dung:</p>
+        <img id="qrImg" src="" alt="VietQR" />
+        <p>Mã đơn: <strong id="orderCodeText" style="color:#38bdf8;"></strong></p>
+        <p style="font-size:13px;color:#94a3b8;">Sau khi chuyển khoản, bấm kiểm tra (hoặc nhập mã đơn ở ô tra cứu).</p>
+        <button onclick="verifyOrder()" style="background:#22c55e;width:100%;">Tôi đã thanh toán - Kiểm tra ngay</button>
+      </div>
+      <button onclick="closeModal()" style="background:#475569;color:#fff;margin-top:10px;width:100%;">Đóng</button>
+    </div>
+  </div>
+
+  <script>
+    let selectedAccId = null;
+    let currentOrderCode = '';
+
+    async function loadAccounts() {
+      const res = await fetch('/api/accounts');
+      const data = await res.json();
+      const grid = document.getElementById('grid');
+      if (data.length === 0) {
+        grid.innerHTML = '<p style="color:#94a3b8;">Chưa có acc nào đang bán. Vào Trang Admin để đăng acc!</p>';
+        return;
+      }
+      grid.innerHTML = data.map(a => `
+        <div class="card">
+          <span class="badge">${a.category}</span>
+          <h3 style="margin:8px 0 4px;">${a.title}</h3>
+          <p style="color:#94a3b8;font-size:14px;flex:1;">${a.description || ''}</p>
+          <div class="price">${a.price.toLocaleString('vi-VN')}đ</div>
+          <button onclick="openBuy(${a.id}, '${a.title.replace(/'/g, '')}')">Mua ngay</button>
+        </div>
+      `).join('');
+    }
+
+    function openBuy(id, title) {
+      selectedAccId = id;
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('step1').style.display = 'block';
+      document.getElementById('step2').style.display = 'none';
+      document.getElementById('payModal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('payModal').classList.remove('show');
+      loadAccounts();
+    }
+
+    async function createOrder() {
+      const contact = document.getElementById('contactInput').value.trim();
+      if (!contact) return alert('Vui lòng nhập liên hệ!');
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ account_id: selectedAccId, contact })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+      currentOrderCode = data.order_code;
+      document.getElementById('qrImg').src = data.qr_url;
+      document.getElementById('orderCodeText').innerText = data.order_code;
+      document.getElementById('step1').style.display = 'none';
+      document.getElementById('step2').style.display = 'block';
+    }
+
+    async function verifyOrder() {
+      document.getElementById('lookupCode').value = currentOrderCode;
+      closeModal();
+      checkOrder();
+    }
+
+    async function checkOrder() {
+      const code = document.getElementById('lookupCode').value.trim();
+      if (!code) return;
+      const res = await fetch('/api/orders/' + code);
+      const data = await res.json();
+      const box = document.getElementById('lookupResult');
+      if (!res.ok) {
+        box.innerHTML = `<p style="color:#ef4444;">${data.error}</p>`;
+        return;
+      }
+      if (data.status === 'paid') {
+        box.innerHTML = `<div class="card"><strong>${data.order_code} - ${data.title} (ĐÃ THANH TOÁN)</strong><div class="cred-box">${data.credentials}</div></div>`;
+      } else {
+        box.innerHTML = `<div class="card"><strong>${data.order_code} - ${data.title}</strong><p style="color:#f59e0b;">Trạng thái: ${data.status} (Chờ duyệt thanh toán)</p></div>`;
+      }
+    }
+
+    loadAccounts();
+  </script>
+</body>
+</html>

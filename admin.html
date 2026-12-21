@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin - Quản Lý Shop Acc</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; max-width: 900px; margin: 0 auto; }
+    input, textarea, button { padding: 8px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #fff; margin: 4px 0; }
+    button { background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; }
+    .box { background: #1e293b; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { border-bottom: 1px solid #334155; padding: 8px; text-align: left; }
+    .ok { background: #22c55e; } .cancel { background: #ef4444; color: #fff; }
+  </style>
+</head>
+<body>
+  <h2>Trang Quản Trị (<a href="/" style="color:#38bdf8;">Về Shop</a>)</h2>
+  <div class="box">
+    <input id="pass" type="password" placeholder="Nhập mật khẩu admin (mặc định: admin123)" value="admin123" />
+    <button onclick="loadData()">Đăng nhập / Tải dữ liệu</button>
+  </div>
+
+  <div id="adminPanel" style="display:none;">
+    <div class="box">
+      <h3>Đăng Acc Mới</h3>
+      <input id="title" placeholder="Tên acc (VD: Acc Liên Quân #01)" style="width:100%" />
+      <input id="category" placeholder="Danh mục (VD: Liên Quân)" style="width:49%" />
+      <input id="price" type="number" placeholder="Giá (VNĐ)" style="width:49%" />
+      <input id="description" placeholder="Mô tả ngắn (rank, skin...)" style="width:100%" />
+      <textarea id="credentials" placeholder="Thông tin bảo mật giao khách (VD: tk: user1 | mk: pass123)" style="width:100%" rows="2"></textarea>
+      <button onclick="addAcc()">+ Thêm Acc</button>
+    </div>
+
+    <div class="box">
+      <h3>Danh Sách Đơn Hàng</h3>
+      <table id="ordersTable"></table>
+    </div>
+  </div>
+
+  <script>
+    const headers = () => ({ 'Content-Type': 'application/json', 'x-admin-pass': document.getElementById('pass').value });
+
+    async function loadData() {
+      const res = await fetch('/api/admin/data', { headers: headers() });
+      if (!res.ok) return alert('Sai mật khẩu!');
+      const data = await res.json();
+      document.getElementById('adminPanel').style.display = 'block';
+      document.getElementById('ordersTable').innerHTML = `
+        <tr><th>Mã đơn</th><th>Acc</th><th>Liên hệ</th><th>Giá</th><th>Trạng thái</th><th>Hành động</th></tr>
+        ${data.orders.map(o => `
+          <tr>
+            <td>${o.order_code}</td><td>${o.title}</td><td>${o.contact}</td>
+            <td>${o.amount.toLocaleString('vi-VN')}đ</td><td>${o.status}</td>
+            <td>
+              ${o.status === 'pending' ? `
+                <button class="ok" onclick="actionOrder(${o.id}, 'approve')">Duyệt</button>
+                <button class="cancel" onclick="actionOrder(${o.id}, 'cancel')">Hủy</button>
+              ` : 'Xong'}
+            </td>
+          </tr>
+        `).join('')}
+      `;
+    }
+
+    async function addAcc() {
+      await fetch('/api/admin/accounts', {
+        method: 'POST', headers: headers(),
+        body: JSON.stringify({
+          title: document.getElementById('title').value,
+          category: document.getElementById('category').value,
+          price: document.getElementById('price').value,
+          description: document.getElementById('description').value,
+          credentials: document.getElementById('credentials').value
+        })
+      });
+      alert('Đã thêm acc!');
+      loadData();
+    }
+
+    async function actionOrder(id, action) {
+      await fetch(`/api/admin/orders/${id}/${action}`, { method: 'POST', headers: headers() });
+      loadData();
+    }
+  </script>
+</body>
+</html>S

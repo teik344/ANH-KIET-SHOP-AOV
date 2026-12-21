@@ -14,12 +14,16 @@
         <h1 class="text-xl font-bold text-cyan-300">Admin - Quản Lý Shop Acc</h1>
         <a href="/" class="text-xs text-slate-400 hover:text-cyan-300 underline">← Về trang chủ shop</a>
       </div>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
         <input id="adminPass" type="password" placeholder="Mật khẩu Admin"
           class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm" />
-        <button onclick="loadAdmin()"
+        <button onclick="loadAdmin(true)"
           class="px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-sm">
           Đăng nhập / Tải dữ liệu
+        </button>
+        <button id="btnLogoutAdmin" onclick="logoutAdmin()"
+          class="hidden px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm">
+          Thoát
         </button>
       </div>
     </header>
@@ -122,18 +126,48 @@
   </div>
 
   <script>
-    const pass = () => document.getElementById('adminPass').value.trim();
+    const PASS_KEY = 'aov_admin_pass';
+    const passInput = document.getElementById('adminPass');
+    const pass = () => (passInput.value || sessionStorage.getItem(PASS_KEY) || '').trim();
     const fmt = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
     const esc = (s) =>
       String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
-    async function loadAdmin() {
-      const p = pass();
-      if (!p) return alert('Nhập mật khẩu Admin');
-      const res = await fetch('/api/admin/data', { headers: { 'x-admin-pass': p } });
-      if (!res.ok) return alert('Sai mật khẩu Admin');
-      const data = await res.json();
+    function setLoggedInState(isLoggedIn) {
+      document.getElementById('btnLogoutAdmin').classList.toggle('hidden', !isLoggedIn);
+    }
 
+    function logoutAdmin() {
+      sessionStorage.removeItem(PASS_KEY);
+      passInput.value = '';
+      setLoggedInState(false);
+      ['ordersBody', 'accountsBody', 'customersBody', 'threadList', 'adminChatBox'].forEach((id) => {
+        document.getElementById(id).innerHTML = '';
+      });
+      ['statAcc', 'statOrder', 'statCustomer', 'statThread'].forEach((id) => {
+        document.getElementById(id).textContent = '0';
+      });
+    }
+
+    async function loadAdmin(showAlert = false) {
+      const p = pass();
+      if (!p) {
+        if (showAlert) alert('Nhập mật khẩu Admin');
+        return;
+      }
+      const res = await fetch('/api/admin/data', { headers: { 'x-admin-pass': p } });
+      if (!res.ok) {
+        sessionStorage.removeItem(PASS_KEY);
+        setLoggedInState(false);
+        if (showAlert) alert('Sai mật khẩu Admin');
+        return;
+      }
+
+      sessionStorage.setItem(PASS_KEY, p);
+      if (!passInput.value) passInput.value = p;
+      setLoggedInState(true);
+
+      const data = await res.json();
       const accounts = data.accounts || [];
       const orders = data.orders || [];
       const customers = data.customers || [];
@@ -236,6 +270,12 @@
       if (!res.ok) return alert('Lỗi gửi');
       document.getElementById('replyText').value = '';
       loadThread();
+    }
+
+    const savedPass = sessionStorage.getItem(PASS_KEY);
+    if (savedPass) {
+      passInput.value = savedPass;
+      loadAdmin(false);
     }
   </script>
 </body>

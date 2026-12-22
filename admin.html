@@ -1,282 +1,67 @@
-<!doctype html>
+ <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin - Quản Lý Shop Acc</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Admin - ANH KIỆT SHOP AOV</title>
+  <style>
+    body { margin: 0; background: #041620; color: #e8f6fa; font-family: system-ui, sans-serif; padding: 20px; }
+    .card { max-width: 980px; margin: 0 auto; background: #0a2634; border: 1px solid #1c4c63; border-radius: 14px; padding: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid #1c4c63; text-align: left; }
+    button, a { border: none; border-radius: 8px; padding: 7px 11px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .ok { background: #2dd4bf; color: #042229; }
+    .no { background: #ef4444; color: #fff; }
+    .back { background: #103649; color: #e8f6fa; border: 1px solid #1c4c63; }
+    .pending { color: #fbbf24; font-weight: 700; }
+    .approved { color: #34d399; font-weight: 700; }
+    .rejected { color: #f87171; font-weight: 700; }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-4">
-  <div class="max-w-6xl mx-auto space-y-6">
-    <!-- Header -->
-    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-      <div>
-        <h1 class="text-xl font-bold text-cyan-300">Admin - Quản Lý Shop Acc</h1>
-        <a href="/" class="text-xs text-slate-400 hover:text-cyan-300 underline">← Về trang chủ shop</a>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <input id="adminPass" type="password" placeholder="Mật khẩu Admin"
-          class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm" />
-        <button onclick="loadAdmin(true)"
-          class="px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-sm">
-          Đăng nhập / Tải dữ liệu
-        </button>
-        <button id="btnLogoutAdmin" onclick="logoutAdmin()"
-          class="hidden px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm">
-          Thoát
-        </button>
-      </div>
-    </header>
-
-    <!-- Thống kê nhanh -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-        <div class="text-xs text-slate-400">Tổng acc</div>
-        <div id="statAcc" class="text-xl font-bold text-cyan-300">0</div>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-        <div class="text-xs text-slate-400">Đơn hàng</div>
-        <div id="statOrder" class="text-xl font-bold text-amber-300">0</div>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-        <div class="text-xs text-slate-400">Khách đăng ký</div>
-        <div id="statCustomer" class="text-xl font-bold text-emerald-300">0</div>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-        <div class="text-xs text-slate-400">Luồng CSKH</div>
-        <div id="statThread" class="text-xl font-bold text-teal-300">0</div>
-      </div>
-    </section>
-
-    <!-- Thêm acc mới -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
-      <h2 class="font-bold text-cyan-300">Đăng bán tài khoản mới</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-        <input id="accTitle" placeholder="Tiêu đề (VD: Acc VIP 120 skin)"
-          class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
-        <input id="accCategory" placeholder="Danh mục (skin / rank / reg)"
-          class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
-        <input id="accPrice" type="number" placeholder="Giá (VNĐ)"
-          class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
-        <input id="accDesc" placeholder="Mô tả ngắn"
-          class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
-        <input id="accCreds" placeholder="TK / MK giao khách"
-          class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
-      </div>
-      <button onclick="addAccount()"
-        class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
-        + Thêm acc
-      </button>
-    </section>
-
-    <!-- Đơn hàng -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
-      <h2 class="font-bold text-amber-300">Quản lý đơn hàng</h2>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left border-collapse">
-          <thead>
-            <tr class="border-b border-slate-800 text-slate-400 text-xs">
-              <th class="py-2 pr-3">Mã đơn</th>
-              <th class="py-2 pr-3">Acc</th>
-              <th class="py-2 pr-3">Khách / Liên hệ</th>
-              <th class="py-2 pr-3">Số tiền</th>
-              <th class="py-2 pr-3">Trạng thái</th>
-              <th class="py-2">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody id="ordersBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Danh sách acc & Khách đăng ký -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
-        <h2 class="font-bold text-cyan-300">Danh sách tài khoản</h2>
-        <div id="accountsBody" class="space-y-2 text-sm max-h-80 overflow-y-auto"></div>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
-        <h2 class="font-bold text-emerald-300">Khách hàng đã đăng ký</h2>
-        <div id="customersBody" class="space-y-2 text-sm max-h-80 overflow-y-auto"></div>
-      </div>
-    </section>
-
-    <!-- Chat CSKH -->
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-900 border border-slate-800 rounded-xl p-4">
-      <div class="space-y-2">
-        <h2 class="font-bold text-cyan-300">Danh sách luồng CSKH</h2>
-        <div id="threadList" class="space-y-1 text-sm max-h-72 overflow-y-auto"></div>
-      </div>
-      <div class="md:col-span-2 space-y-3">
-        <div class="flex gap-2">
-          <input id="replyThread" value="ZALO_0369331428"
-            class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
-          <button onclick="loadThread()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm">Xem chat</button>
-        </div>
-        <div id="adminChatBox" class="h-52 overflow-y-auto rounded-lg bg-slate-950 border border-slate-800 p-3 space-y-2 text-sm"></div>
-        <div class="flex gap-2">
-          <input id="replyText" placeholder="Nhập câu trả lời CSKH..."
-            class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
-          <button onclick="sendReply()" class="px-4 py-2 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-sm">
-            Trả lời
-          </button>
-        </div>
-      </div>
-    </section>
+<body>
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 style="margin:0;">Admin - Duyệt nạp tiền VietQR</h2>
+      <a class="back" href="/">Về trang chủ</a>
+    </div>
+    <p id="status" style="color:#8fb4c4;">Đang kiểm tra quyền Admin...</p>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>User</th><th>Mã</th><th>Số tiền</th><th>Trạng thái</th><th>Ghi chú</th><th>Thao tác</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
   </div>
-
   <script>
-    const PASS_KEY = 'aov_admin_pass';
-    const passInput = document.getElementById('adminPass');
-    const pass = () => (passInput.value || sessionStorage.getItem(PASS_KEY) || '').trim();
-    const fmt = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
-    const esc = (s) =>
-      String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-
-    function setLoggedInState(isLoggedIn) {
-      document.getElementById('btnLogoutAdmin').classList.toggle('hidden', !isLoggedIn);
-    }
-
-    function logoutAdmin() {
-      sessionStorage.removeItem(PASS_KEY);
-      passInput.value = '';
-      setLoggedInState(false);
-      ['ordersBody', 'accountsBody', 'customersBody', 'threadList', 'adminChatBox'].forEach((id) => {
-        document.getElementById(id).innerHTML = '';
-      });
-      ['statAcc', 'statOrder', 'statCustomer', 'statThread'].forEach((id) => {
-        document.getElementById(id).textContent = '0';
-      });
-    }
-
-    async function loadAdmin(showAlert = false) {
-      const p = pass();
-      if (!p) {
-        if (showAlert) alert('Nhập mật khẩu Admin');
+    const fmt = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
+    async function load() {
+      const r = await fetch("/api/admin/deposits");
+      const d = await r.json();
+      if (!r.ok) {
+        document.getElementById("status").textContent = (d.error || "Không có quyền") + " — hãy đăng nhập tài khoản admin ở trang chủ.";
         return;
       }
-      const res = await fetch('/api/admin/data', { headers: { 'x-admin-pass': p } });
-      if (!res.ok) {
-        sessionStorage.removeItem(PASS_KEY);
-        setLoggedInState(false);
-        if (showAlert) alert('Sai mật khẩu Admin');
-        return;
-      }
-
-      sessionStorage.setItem(PASS_KEY, p);
-      if (!passInput.value) passInput.value = p;
-      setLoggedInState(true);
-
-      const data = await res.json();
-      const accounts = data.accounts || [];
-      const orders = data.orders || [];
-      const customers = data.customers || [];
-      const threads = data.threads || [];
-
-      document.getElementById('statAcc').textContent = accounts.length;
-      document.getElementById('statOrder').textContent = orders.length;
-      document.getElementById('statCustomer').textContent = customers.length;
-      document.getElementById('statThread').textContent = threads.length;
-
-      document.getElementById('ordersBody').innerHTML = orders.map((o) => `
-        <tr class="border-b border-slate-800/70">
-          <td class="py-2 pr-3 font-bold text-cyan-300">${esc(o.order_code)}</td>
-          <td class="py-2 pr-3">${esc(o.title)}</td>
-          <td class="py-2 pr-3">${esc(o.customer_name || 'Khách')} • ${esc(o.contact)}</td>
-          <td class="py-2 pr-3">${fmt(o.amount)}</td>
-          <td class="py-2 pr-3">${esc(o.status)}</td>
-          <td class="py-2 flex gap-1.5">
-            <button onclick="orderAction(${o.id}, 'approve')" class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold text-xs">Duyệt</button>
-            <button onclick="orderAction(${o.id}, 'cancel')" class="px-2.5 py-1 rounded bg-rose-600 text-white font-bold text-xs">Hủy</button>
-          </td>
+      document.getElementById("status").textContent = "Đã tải danh sách đơn nạp.";
+      document.getElementById("rows").innerHTML = d.deposits.map((x) => `
+        <tr>
+          <td>${x.username} (${fmt(x.balance)})</td>
+          <td><b>${x.code}</b></td>
+          <td>${fmt(x.amount)}</td>
+          <td class="${x.status}">${x.status}</td>
+          <td>${x.note || ""}</td>
+          <td>${x.status === "pending"
+            ? `<button class="ok" onclick="act(${x.id},'approve')">Duyệt</button> <button class="no" onclick="act(${x.id},'reject')">Từ chối</button>`
+            : "Đã xử lý"}</td>
         </tr>
-      `).join('') || '<tr><td colspan="6" class="py-3 text-slate-400">Chưa có đơn hàng</td></tr>';
-
-      document.getElementById('accountsBody').innerHTML = accounts.map((a) => `
-        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex justify-between gap-2">
-          <div>
-            <div class="font-bold text-white">#${a.id} • ${esc(a.title)}</div>
-            <div class="text-xs text-slate-400">${esc(a.category)} • ${fmt(a.price)} • ${esc(a.status)}</div>
-          </div>
-        </div>
-      `).join('') || '<div class="text-slate-400">Chưa có acc</div>';
-
-      document.getElementById('customersBody').innerHTML = customers.map((c) => `
-        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-          <div class="font-bold text-white">${esc(c.name)}</div>
-          <div class="text-xs text-slate-400">${esc(c.contact)} • ${esc(c.created_at || '')}</div>
-        </div>
-      `).join('') || '<div class="text-slate-400">Chưa có khách đăng ký</div>';
-
-      document.getElementById('threadList').innerHTML = threads
-        .map((t) => `<button onclick="selectThread('${esc(t.thread_key)}')" class="block w-full text-left px-3 py-2 rounded-lg bg-slate-950 hover:bg-slate-800">${esc(t.thread_key)}</button>`)
-        .join('') || '<div class="text-slate-400">Chưa có luồng chat</div>';
-
-      loadThread();
+      `).join("");
     }
-
-    async function addAccount() {
-      const payload = {
-        title: document.getElementById('accTitle').value.trim(),
-        category: document.getElementById('accCategory').value.trim() || 'skin',
-        price: Number(document.getElementById('accPrice').value || 0),
-        description: document.getElementById('accDesc').value.trim(),
-        credentials: document.getElementById('accCreds').value.trim(),
-      };
-      if (!payload.title || !payload.price || !payload.credentials) return alert('Nhập đủ tiêu đề, giá và TK/MK');
-      const res = await fetch('/api/admin/accounts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-pass': pass() },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) return alert('Thêm acc thất bại');
-      ['accTitle', 'accCategory', 'accPrice', 'accDesc', 'accCreds'].forEach((id) => (document.getElementById(id).value = ''));
-      loadAdmin();
+    async function act(id, type) {
+      const r = await fetch(`/api/admin/deposits/${id}/${type}`, { method: "POST" });
+      const d = await r.json();
+      alert(d.message || d.error);
+      await load();
     }
-
-    async function orderAction(id, action) {
-      const res = await fetch(`/api/admin/orders/${id}/${action}`, {
-        method: 'POST',
-        headers: { 'x-admin-pass': pass() },
-      });
-      if (!res.ok) return alert('Thao tác thất bại');
-      loadAdmin();
-    }
-
-    function selectThread(key) {
-      document.getElementById('replyThread').value = key;
-      loadThread();
-    }
-
-    async function loadThread() {
-      const key = encodeURIComponent(document.getElementById('replyThread').value.trim());
-      const res = await fetch('/api/admin/support/messages?thread=' + key, { headers: { 'x-admin-pass': pass() } });
-      if (!res.ok) return;
-      const rows = await res.json();
-      const box = document.getElementById('adminChatBox');
-      box.innerHTML = rows.map((r) => `<div><b class="text-cyan-300">${esc(r.sender)}:</b> ${esc(r.message)}</div>`).join('') || '<div class="text-slate-500">Trống</div>';
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function sendReply() {
-      const thread_key = document.getElementById('replyThread').value.trim();
-      const message = document.getElementById('replyText').value.trim();
-      if (!message) return;
-      const res = await fetch('/api/admin/support/reply', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-pass': pass() },
-        body: JSON.stringify({ thread_key, message }),
-      });
-      if (!res.ok) return alert('Lỗi gửi');
-      document.getElementById('replyText').value = '';
-      loadThread();
-    }
-
-    const savedPass = sessionStorage.getItem(PASS_KEY);
-    if (savedPass) {
-      passInput.value = savedPass;
-      loadAdmin(false);
-    }
+    load();
   </script>
 </body>
 </html>

@@ -1,399 +1,313 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ANH KIỆT SHOP AOV</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body {
-      background:
-        radial-gradient(1000px 460px at 15% -60px, rgba(34, 211, 238, 0.28), transparent 60%),
-        radial-gradient(900px 420px at 88% 8%, rgba(14, 165, 233, 0.25), transparent 62%),
-        linear-gradient(180deg, #06283d 0%, #041c2c 52%, #02101a 100%);
-      color: #e0f7fa;
-      min-height: 100vh;
+    :root {
+      --bg: #041620; --panel: #0a2634; --line: #1c4c63;
+      --accent: #2dd4bf; --accent-ink: #042229; --text: #e8f6fa; --muted: #8fb4c4;
     }
-    .glass {
-      background: rgba(6, 40, 61, 0.72);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(103, 232, 249, 0.2);
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 18px; background: #071e2b; border-bottom: 1px solid var(--line);
+    }
+    .brand { font-weight: 800; color: var(--accent); font-size: 16px; }
+    .nav, .auth-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .nav a, .chip {
+      color: var(--text); text-decoration: none; background: var(--panel);
+      border: 1px solid var(--line); padding: 6px 10px; border-radius: 8px; font-size: 13px;
+    }
+    button { border: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+    .btn-accent { background: var(--accent); color: var(--accent-ink); }
+    .btn-ghost { background: var(--panel); color: var(--text); border: 1px solid var(--line); }
+    main { max-width: 1040px; margin: 20px auto; padding: 0 14px; display: grid; gap: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .badge {
+      display: inline-block; background: #0f3b4d; color: var(--accent);
+      border: 1px solid var(--line); padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; }
+    input {
+      flex: 1; min-width: 160px; background: var(--bg); color: var(--text);
+      border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+    }
+    .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .price-box {
+      background: #071e2b; border: 1px solid var(--line); border-radius: 10px;
+      padding: 12px; text-align: left; color: var(--text);
+    }
+    .price-box small { display: block; color: var(--muted); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    .pending { color: #fbbf24; font-weight: 700; }
+    .approved { color: #34d399; font-weight: 700; }
+    .rejected { color: #f87171; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
+    }
+    .modal-box { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .quick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .quick button { background: #103649; color: var(--text); border: 1px solid var(--line); }
+    .qr-img { width: 230px; max-width: 100%; display: block; margin: 10px auto; border-radius: 10px; background: #fff; }
+    .copy-box {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg); border: 1px dashed var(--accent); padding: 10px; border-radius: 8px; margin: 10px 0;
     }
   </style>
 </head>
 <body>
-  <header class="sticky top-0 z-30 glass border-b border-cyan-400/20">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <span class="font-extrabold text-xl tracking-wide text-cyan-300">ANH KIỆT SHOP AOV</span>
-        <a href="https://zalo.me/0369331428" target="_blank" rel="noopener noreferrer"
-           class="text-xs px-2.5 py-0.5 rounded-full bg-cyan-400/15 text-cyan-200 border border-cyan-300/30 hover:bg-cyan-400/25">
-          Zalo: 0369331428
-        </a>
-      </div>
-      <nav class="flex flex-wrap items-center gap-2 text-sm font-medium text-cyan-100">
-        <button data-cat="all" class="nav-btn px-2.5 py-1 rounded bg-cyan-400/20 text-cyan-200">Trang chủ</button>
-        <button data-cat="skin" class="nav-btn px-2.5 py-1 rounded hover:bg-cyan-400/15">Acc skin hot</button>
-        <button data-cat="rank" class="nav-btn px-2.5 py-1 rounded hover:bg-cyan-400/15">Acc rank cao thủ</button>
-        <button data-cat="reg" class="nav-btn px-2.5 py-1 rounded hover:bg-cyan-400/15">Acc reg</button>
-        <a href="#cskh" class="px-2.5 py-1 rounded hover:bg-cyan-400/15 text-teal-200">CSKH</a>
-        <span id="userBadge" class="text-xs text-cyan-300/80 px-1">Khách vãng lai</span>
-        <button id="btnAuth" class="px-3 py-1.5 rounded-lg bg-sky-700/70 hover:bg-sky-600 text-white">Đăng nhập</button>
-        <button id="btnLogout" class="hidden px-3 py-1.5 rounded-lg bg-sky-900 hover:bg-sky-800 text-cyan-100">Thoát</button>
-        <a href="/admin.html" class="px-3 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold">Admin</a>
-      </nav>
+  <header>
+    <div class="nav">
+      <span class="brand">ANH KIỆT SHOP AOV</span>
+      <a href="#top">Trang chủ</a>
+      <a href="#acc-list" onclick="setCat('skin')">Acc skin hot</a>
+      <a href="#acc-list" onclick="setCat('rank')">Acc rank cao thủ</a>
+      <a href="#acc-list" onclick="setCat('reg')">Acc reg</a>
+      <a href="#cskh">CSKH</a>
+    </div>
+    <div class="auth-bar">
+      <span class="chip" id="user-chip">Khách vãng lai</span>
+      <span class="chip">Số dư: <b id="balance-val">0đ</b></span>
+      <button class="btn-accent" onclick="openDeposit()">Nạp tiền</button>
+      <button class="btn-ghost" id="auth-toggle" onclick="toggleAuth()">Đăng nhập</button>
+      <a class="chip" href="/admin">Admin</a>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
-    <section class="rounded-2xl glass p-6 flex flex-wrap gap-5 justify-between items-center shadow-lg shadow-cyan-950/60">
-      <div class="space-y-1.5 max-w-2xl">
-        <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-teal-400/20 text-teal-200 border border-teal-300/30">
-          VietQR MB Bank • Giao Acc Sau Duyệt
-        </span>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Kho Acc Liên Quân Mobile</h1>
-        <p class="text-sm text-cyan-100/80">
-          Lọc theo danh mục và khoảng giá, đăng ký tài khoản lưu lịch sử đơn, quét mã QR đúng nội dung <b>ACCxxxxxx</b> và tra cứu thông tin nhanh.
-        </p>
-      </div>
-      <div class="flex gap-2 w-full sm:w-auto">
-        <input id="lookupCode" placeholder="Mã đơn (VD: ACC123456)" class="px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-cyan-300/25 text-sm text-white w-full sm:w-52" />
-        <button id="btnLookup" class="px-4 py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-sm shrink-0">Tra cứu</button>
+  <main id="top">
+    <section class="card" id="auth-card" style="display:none;">
+      <h3 style="margin:0 0 10px;">Đăng nhập / Đăng ký</h3>
+      <div class="row">
+        <input id="u-input" placeholder="Tên đăng nhập" />
+        <input id="p-input" type="password" placeholder="Mật khẩu" />
+        <button class="btn-accent" onclick="login()">Đăng nhập</button>
+        <button class="btn-ghost" onclick="register()">Đăng ký</button>
       </div>
     </section>
 
-    <div id="lookupBox" class="hidden rounded-xl glass p-4 text-sm"></div>
-
-    <section>
-      <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-300 mb-3">Chọn acc theo giá</h2>
-      <div id="priceFilters" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+    <section class="card">
+      <div class="badge">VIETQR MB BANK • GIAO ACC SAU DUYỆT</div>
+      <h2 style="margin:12px 0 6px;">Kho Acc Liên Quân Mobile</h2>
+      <p class="muted" style="margin:0 0 14px;">
+        Lọc theo danh mục và khoảng giá, đăng ký tài khoản lưu lịch sử đơn, quét mã QR đúng nội dung <b>ACCxxxxxx</b> hoặc nạp ví <b>100.000đ – 5.000.000đ</b>.
+      </p>
+      <div class="row">
+        <input id="order-code" placeholder="Mã đơn (VD: ACC123456)" />
+        <button class="btn-accent" onclick="lookupOrder()">Tra cứu</button>
+      </div>
+      <div id="order-result" class="muted" style="margin-top:8px;"></div>
     </section>
 
-    <section>
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-lg font-bold text-white">Danh sách nick Liên Quân</h2>
-        <span id="countLabel" class="text-sm text-cyan-200/80"></span>
+    <section class="card">
+      <h3 style="margin:0 0 10px;">CHỌN ACC THEO GIÁ</h3>
+      <div class="price-grid">
+        <button class="price-box" onclick="setPrice('all')">Tất cả mức giá<small>Nhấn để lọc</small></button>
+        <button class="price-box" onclick="setPrice('under100')">Dưới 100k<small>Nhấn để lọc</small></button>
+        <button class="price-box" onclick="setPrice('100-200')">100k - 200k<small>Nhấn để lọc</small></button>
+        <button class="price-box" onclick="setPrice('200-300')">200k - 300k<small>Nhấn để lọc</small></button>
+        <button class="price-box" onclick="setPrice('300-500')">300k - 500k<small>Nhấn để lọc</small></button>
+        <button class="price-box" onclick="setPrice('over500')">Trên 500k<small>Nhấn để lọc</small></button>
       </div>
-      <div id="accGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
     </section>
 
-    <!-- CSKH Chat trực tiếp + Zalo -->
-    <section id="cskh" class="rounded-2xl glass p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-cyan-400/20 text-cyan-200 border border-cyan-300/30">
-              CSKH Trực Tiếp
-            </span>
-            <h2 class="text-xl font-extrabold text-white mt-1">Chat Hỗ Trợ Ngay Trên Web</h2>
-          </div>
-          <div class="flex gap-2">
-            <input id="chatThread" value="ZALO_0369331428" placeholder="Mã đơn (ACC...) hoặc SĐT/Zalo"
-              class="px-3 py-1.5 rounded-lg bg-slate-950/75 border border-cyan-300/25 text-xs text-white w-44" />
-            <button onclick="loadSupport()" class="px-3 py-1.5 rounded-lg bg-sky-800 hover:bg-sky-700 text-xs font-bold">Tải chat</button>
-          </div>
-        </div>
-
-        <div id="chatBox" class="h-60 overflow-y-auto rounded-xl bg-slate-950/75 border border-cyan-300/20 p-3 space-y-2 text-sm">
-          <div class="text-xs text-cyan-200/70">Đang tải tin nhắn...</div>
-        </div>
-
-        <div class="flex gap-2">
-          <input id="chatInput" placeholder="Nhập câu hỏi hoặc mã đơn cần hỗ trợ..."
-            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-cyan-300/25 text-sm text-white" />
-          <button onclick="sendSupport()" class="px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-sm">Gửi</button>
-        </div>
+    <section class="card" id="acc-list">
+      <div class="row" style="justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">Danh sách nick Liên Quân</h3>
+        <span class="muted" id="acc-filter-label">0 tài khoản</span>
       </div>
+      <p class="muted" style="margin-top:10px;">Chưa có tài khoản phù hợp bộ lọc.</p>
+    </section>
 
-      <div class="rounded-xl bg-slate-950/65 border border-cyan-300/20 p-4 space-y-3 self-start">
-        <div class="text-xs text-cyan-300 uppercase font-bold">Thông tin liên hệ</div>
-        <div class="text-sm">Zalo / SĐT: <b class="text-white">0369331428</b></div>
-        <div class="text-xs text-cyan-200/75">Ngân hàng: MB Bank • VO KHANG ANH KIET</div>
-        <div class="flex gap-2 pt-1">
-          <a href="https://zalo.me/0369331428" target="_blank" rel="noopener noreferrer"
-             class="flex-1 text-center py-2 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-xs">
-            Mở Zalo 0369331428
-          </a>
-          <button onclick="navigator.clipboard?.writeText('0369331428');alert('Đã copy 0369331428')"
-                  class="px-3 py-2 rounded-lg bg-sky-900 hover:bg-sky-800 text-cyan-100 font-semibold text-xs">
-            Copy
-          </button>
+    <section class="card">
+      <h3 style="margin:0 0 10px;">Lịch sử nạp tiền</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Mã</th><th>Số tiền</th><th>Trạng thái</th><th>Ghi chú</th><th>Thời gian</th></tr></thead>
+          <tbody id="my-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="cskh">
+      <div class="badge">CSKH TRỰC TIẾP</div>
+      <h3 style="margin:10px 0;">Chat Hỗ Trợ Ngay Trên Web</h3>
+      <div class="row" style="margin-bottom:10px;">
+        <input id="chat-code" value="ZALO_0369331428" />
+        <button class="btn-ghost" onclick="loadChat()">Tải chat</button>
+      </div>
+      <p class="muted" id="chat-log">Chưa có tin nhắn cho mã này. Nhắn tin để CSKH hỗ trợ.</p>
+      <div class="row">
+        <input id="chat-msg" placeholder="Nhập câu hỏi hoặc mã đơn cần hỗ trợ..." />
+        <button class="btn-accent" onclick="sendChat()">Gửi</button>
+      </div>
+    </section>
+
+    <section class="card muted">
+      <div class="row" style="justify-content:space-between; align-items:center;">
+        <div>
+          Zalo / SĐT: <b>0369331428</b> • Ngân hàng: <b>MB Bank • VO KHANG ANH KIET</b> • Hạn mức nạp: <b>100.000đ – 5.000.000đ</b>
+        </div>
+        <div class="row">
+          <a class="chip" href="https://zalo.me/0369331428" target="_blank" rel="noopener">Mở Zalo 0369331428</a>
+          <button class="btn-ghost" onclick="copyBank()">Copy</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Modal mua / QR -->
-  <div id="modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
-    <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="mTitle" class="font-bold text-lg text-cyan-300"></h3>
-        <button id="closeModal" class="text-cyan-200 hover:text-white text-2xl leading-none">&times;</button>
+  <div class="modal" id="deposit-modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">Nạp tiền VietQR MB Bank</h3>
+        <button class="btn-ghost" onclick="closeDeposit()">✕</button>
       </div>
-      <div id="mBody" class="text-sm text-cyan-50 space-y-3"></div>
-    </div>
-  </div>
-
-  <!-- Modal đăng nhập / đăng ký -->
-  <div id="authModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
-    <div class="glass rounded-2xl max-w-md w-full p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-lg text-cyan-300">Tài khoản khách hàng</h3>
-        <button id="closeAuth" class="text-cyan-200 hover:text-white text-2xl leading-none">&times;</button>
+      <div id="step-1">
+        <div class="quick">
+          <button type="button" onclick="setAmt(100000)">100.000đ</button>
+          <button type="button" onclick="setAmt(200000)">200.000đ</button>
+          <button type="button" onclick="setAmt(500000)">500.000đ</button>
+          <button type="button" onclick="setAmt(1000000)">1.000.000đ</button>
+        </div>
+        <input id="amt-input" type="number" min="100000" max="5000000" step="1000" placeholder="Nhập 100.000đ - 5.000.000đ" />
+        <p class="muted">Tối thiểu 100.000đ, tối đa 5.000.000đ.</p>
+        <button class="btn-accent" style="width:100%;" onclick="createDeposit()">Tạo mã VietQR</button>
       </div>
-      <div class="flex gap-2">
-        <button id="tabLogin" class="flex-1 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-bold text-sm">Đăng nhập</button>
-        <button id="tabReg" class="flex-1 py-1.5 rounded-lg bg-sky-900/80 text-cyan-100 text-sm">Đăng ký</button>
+      <div id="step-2" style="display:none; text-align:center;">
+        <p>Quét mã chuyển khoản <b id="qr-amt"></b></p>
+        <img id="qr-img" class="qr-img" alt="VietQR MB Bank" />
+        <div class="copy-box">
+          <span>Nội dung: <b id="qr-code"></b></span>
+          <button class="btn-accent" onclick="copyCode()">Copy</button>
+        </div>
+        <button class="btn-accent" style="width:100%;" onclick="doneDeposit()">Tôi đã chuyển khoản</button>
       </div>
-      <input id="regName" placeholder="Họ tên / biệt danh" class="hidden w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-cyan-300/25 text-sm" />
-      <input id="authContact" placeholder="Zalo / SĐT / Email (VD: 0369331428)" class="w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-cyan-300/25 text-sm" />
-      <input id="authPass" type="password" placeholder="Mật khẩu (>= 6 ký tự)" class="w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-cyan-300/25 text-sm" />
-      <button id="submitAuth" class="w-full py-2.5 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-sm">Xác nhận</button>
-      <p id="authMsg" class="text-xs text-rose-300"></p>
     </div>
   </div>
 
   <script>
-    const TOKEN_KEY = 'aov_customer_token';
-    const ZALO_PHONE = '0369331428';
-    const PRICE_RANGES = [
-      { label: 'Tất cả mức giá', min: 0, max: Infinity },
-      { label: 'Dưới 100k', min: 0, max: 100000 },
-      { label: '100k - 200k', min: 100000, max: 200000 },
-      { label: '200k - 300k', min: 200000, max: 300000 },
-      { label: '300k - 500k', min: 300000, max: 500000 },
-      { label: 'Trên 500k', min: 500000, max: Infinity },
-    ];
-    const HERO_IMAGES = {
-      skin: 'https://static.wikia.nocookie.net/strikeofkings_gamepedia_en/images/4/46/Violet_Splash_Art.jpg/revision/latest/scale-to-width-down/1280?cb=20260125084539',
-      rank: 'https://static.wikia.nocookie.net/strikeofkings_gamepedia_en/images/3/3f/Nakroth_Splash_Art.jpg/revision/latest/scale-to-width-down/1920?cb=20201224121203',
-      reg: 'https://static.wikia.nocookie.net/strikeofkings_gamepedia_en/images/5/5e/Murad_Outlaw.png/revision/latest/scale-to-width-down/1200?cb=20180317082415',
-    };
+    const BANK_ID = "MB";
+    const ACCOUNT_NO = "0369331428"; // Đổi thành STK MB Bank thật của bạn
+    const ACCOUNT_NAME = "VO KHANG ANH KIET";
+    const MIN_AMT = 100000;
+    const MAX_AMT = 5000000;
+    let me = null;
+    const fmt = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
 
-    let accounts = [];
-    let customer = null;
-    let activeRange = PRICE_RANGES[0];
-    let activeCat = 'all';
-    let authMode = 'login';
-
-    const fmt = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
-    const getToken = () => localStorage.getItem(TOKEN_KEY) || '';
-    const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
-    const escapeHtml = (s) =>
-      String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-
-    function heroImg(acc) {
-      const cat = String(acc.category || '').toLowerCase();
-      if (cat.includes('skin')) return HERO_IMAGES.skin;
-      if (cat.includes('rank')) return HERO_IMAGES.rank;
-      return HERO_IMAGES.reg;
+    function setCat(cat) { document.getElementById("acc-filter-label").textContent = "0 tài khoản (" + cat + ")"; }
+    function setPrice(p) { document.getElementById("acc-filter-label").textContent = "0 tài khoản (" + p + ")"; }
+    function lookupOrder() {
+      const code = document.getElementById("order-code").value.trim().toUpperCase();
+      document.getElementById("order-result").textContent = code ? "Đang tra cứu mã " + code + "..." : "Vui lòng nhập mã đơn.";
     }
-
-    function renderFilters() {
-      const wrap = document.getElementById('priceFilters');
-      wrap.innerHTML = '';
-      PRICE_RANGES.forEach((r) => {
-        const btn = document.createElement('button');
-        const active = r === activeRange;
-        btn.className = `p-2.5 rounded-xl border text-left transition ${
-          active ? 'bg-cyan-400/20 border-cyan-300 text-cyan-100' : 'glass hover:border-cyan-300/50 text-cyan-200/80'
-        }`;
-        btn.innerHTML = `<div class="text-xs font-bold">${r.label}</div><div class="text-[11px] opacity-75">Nhấn để lọc</div>`;
-        btn.onclick = () => { activeRange = r; renderFilters(); renderAccs(); };
-        wrap.appendChild(btn);
-      });
+    async function loadChat() {
+      const code = encodeURIComponent(document.getElementById("chat-code").value.trim() || "ZALO_0369331428");
+      const r = await fetch("/api/chat?code=" + code);
+      if (!r.ok) return;
+      const d = await r.json();
+      document.getElementById("chat-log").textContent =
+        (d.messages || []).map((m) => `${m.sender}: ${m.message}`).join(" | ") || "Chưa có tin nhắn cho mã này.";
     }
-
-    function renderAccs() {
-      const list = accounts.filter((a) => {
-        const cat = String(a.category || '').toLowerCase();
-        const matchCat = activeCat === 'all' || cat.includes(activeCat);
-        const price = Number(a.price || 0);
-        return matchCat && price >= activeRange.min && price <= activeRange.max;
-      });
-      document.getElementById('countLabel').textContent = `${list.length} tài khoản`;
-      const grid = document.getElementById('accGrid');
-      grid.innerHTML = list.map((a) => `
-        <article class="rounded-2xl glass overflow-hidden flex flex-col hover:border-cyan-300/60 transition">
-          <div class="relative h-36 bg-sky-950">
-            <img src="${heroImg(a)}" alt="${escapeHtml(a.title)}" class="w-full h-full object-cover" onerror="this.classList.add('hidden')" />
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-sky-950/20 to-transparent p-3 flex items-end justify-between">
-              <span class="text-cyan-200 font-extrabold text-sm">AOV #${a.id}</span>
-              <span class="text-[11px] px-2 py-0.5 rounded bg-teal-400/20 text-teal-200 border border-teal-300/30">${escapeHtml(a.category || 'AOV')}</span>
-            </div>
-          </div>
-          <div class="p-3.5 flex-1 flex flex-col justify-between space-y-3">
-            <div class="text-xs text-cyan-100/90 space-y-1">
-              <div class="font-bold text-white text-sm">${escapeHtml(a.title)}</div>
-              <p class="text-cyan-200/75 line-clamp-2">${escapeHtml(a.description || 'Acc sạch, hỗ trợ kiểm tra đơn.')}</p>
-            </div>
-            <div class="flex items-center justify-between pt-2 border-t border-cyan-300/15">
-              <span class="font-extrabold text-cyan-300">${fmt(a.price)}</span>
-              <button onclick="openBuy(${a.id})" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-400 hover:bg-cyan-300 text-slate-950">
-                Mua / QR
-              </button>
-            </div>
-          </div>
-        </article>
-      `).join('') || '<p class="text-cyan-200/70 col-span-full">Chưa có tài khoản phù hợp bộ lọc.</p>';
-    }
-
-    async function loadAccounts() {
-      try {
-        const res = await fetch('/api/accounts');
-        const data = await res.json();
-        accounts = Array.isArray(data) ? data : [];
-      } catch {
-        accounts = [];
-      }
-      renderAccs();
-    }
-
-    async function loadMe() {
-      const token = getToken();
-      if (!token) return;
-      const res = await fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + token } });
-      if (!res.ok) { setToken(''); return; }
-      const data = await res.json();
-      customer = data.customer;
-      document.getElementById('userBadge').textContent = 'Xin chào, ' + customer.name;
-      document.getElementById('btnAuth').classList.add('hidden');
-      document.getElementById('btnLogout').classList.remove('hidden');
-    }
-
-    window.openBuy = (id) => {
-      const acc = accounts.find((x) => x.id === id);
-      if (!acc) return;
-      document.getElementById('mTitle').textContent = acc.title;
-      document.getElementById('mBody').innerHTML = `
-        <p class="text-cyan-100/80">${escapeHtml(acc.description || 'Không có mô tả.')}</p>
-        <p>Giá: <b class="text-cyan-300">${fmt(acc.price)}</b></p>
-        <input id="buyContact" value="${escapeHtml(customer?.contact || '')}" placeholder="Nhập Zalo / SĐT nhận đơn (VD: ${ZALO_PHONE})" class="w-full px-3 py-2 rounded-lg bg-slate-950/70 border border-cyan-300/25 text-sm" />
-        <button onclick="createOrder(${acc.id})" class="w-full py-2.5 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold">
-          Tạo đơn & lấy QR
-        </button>
-      `;
-      const modal = document.getElementById('modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    };
-
-    window.createOrder = async (accountId) => {
-      const contact = (document.getElementById('buyContact')?.value || '').trim();
-      if (!contact) return alert('Nhập thông tin liên hệ');
-      const headers = { 'Content-Type': 'application/json' };
-      if (getToken()) headers.Authorization = 'Bearer ' + getToken();
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ account_id: accountId, contact }),
-      });
-      const data = await res.json();
-      if (!res.ok) return alert(data.error || 'Lỗi tạo đơn');
-      document.getElementById('chatThread').value = data.order_code;
-      loadSupport();
-      document.getElementById('mBody').innerHTML = `
-        <p>Mã đơn: <b class="text-cyan-300">${data.order_code}</b> — <b>${fmt(data.amount)}</b></p>
-        <img src="${data.qr_url}" alt="QR VietQR" class="mx-auto max-w-[220px] rounded-xl bg-white p-2" />
-        <p class="text-xs text-cyan-200/80 text-center">Nội dung CK: <b>${data.order_code}</b></p>
-        <a href="https://zalo.me/${ZALO_PHONE}" target="_blank" rel="noopener noreferrer"
-           class="block text-center py-2 rounded-lg bg-cyan-400/20 border border-cyan-300/40 text-cyan-200 text-xs font-semibold">
-          Cần duyệt nhanh? Nhắn Zalo ${ZALO_PHONE}
-        </a>
-      `;
-      loadAccounts();
-    };
-
-    window.loadSupport = async () => {
-      const thread = encodeURIComponent((document.getElementById('chatThread')?.value || 'ZALO_0369331428').trim());
-      const res = await fetch('/api/support/messages?thread=' + thread);
-      const rows = await res.json();
-      const box = document.getElementById('chatBox');
-      if (!Array.isArray(rows) || !rows.length) {
-        box.innerHTML = '<div class="text-xs text-cyan-200/70">Chưa có tin nhắn cho mã này. Nhắn tin để CSKH hỗ trợ.</div>';
-        return;
-      }
-      box.innerHTML = rows.map((r) => `
-        <div class="p-2.5 rounded-lg ${r.sender === 'admin' ? 'bg-teal-950/85 border border-teal-400/35' : 'bg-sky-950/85 border border-cyan-400/25'}">
-          <div class="text-[11px] text-cyan-300 font-bold">${r.sender === 'admin' ? 'CSKH Shop' : 'Bạn'} • ${escapeHtml(r.created_at || '')}</div>
-          <div class="text-white mt-0.5">${escapeHtml(r.message)}</div>
-        </div>
-      `).join('');
-      box.scrollTop = box.scrollHeight;
-    };
-
-    window.sendSupport = async () => {
-      const input = document.getElementById('chatInput');
-      const message = (input.value || '').trim();
-      const thread_key = (document.getElementById('chatThread')?.value || 'ZALO_0369331428').trim();
+    async function sendChat() {
+      const code = document.getElementById("chat-code").value.trim() || "ZALO_0369331428";
+      const message = document.getElementById("chat-msg").value.trim();
       if (!message) return;
-      const res = await fetch('/api/support/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ thread_key, message }),
+      const r = await fetch("/api/chat", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, message })
       });
-      if (!res.ok) return alert('Gửi tin nhắn thất bại');
-      input.value = '';
-      await loadSupport();
-    };
+      const d = await r.json();
+      if (!r.ok) return alert(d.error || "Lỗi gửi tin nhắn");
+      document.getElementById("chat-msg").value = "";
+      await loadChat();
+    }
+    function copyBank() { navigator.clipboard.writeText(`MB Bank - ${ACCOUNT_NO} - ${ACCOUNT_NAME}`); alert("Đã copy thông tin MB Bank!"); }
 
-    document.getElementById('closeModal').onclick = () => {
-      const modal = document.getElementById('modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    };
-    document.getElementById('btnAuth').onclick = () => {
-      document.getElementById('authModal').classList.remove('hidden');
-      document.getElementById('authModal').classList.add('flex');
-    };
-    document.getElementById('closeAuth').onclick = () => {
-      document.getElementById('authModal').classList.add('hidden');
-      document.getElementById('authModal').classList.remove('flex');
-    };
-    document.getElementById('tabLogin').onclick = () => { authMode = 'login'; document.getElementById('regName').classList.add('hidden'); };
-    document.getElementById('tabReg').onclick = () => { authMode = 'register'; document.getElementById('regName').classList.remove('hidden'); };
-    document.getElementById('submitAuth').onclick = async () => {
-      const contact = document.getElementById('authContact').value.trim();
-      const password = document.getElementById('authPass').value;
-      const name = document.getElementById('regName').value.trim();
-      const res = await fetch(authMode === 'register' ? '/api/auth/register' : '/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(authMode === 'register' ? { name, contact, password } : { contact, password }),
+    function toggleAuth() {
+      if (me) return logout();
+      const c = document.getElementById("auth-card");
+      c.style.display = c.style.display === "none" ? "block" : "none";
+    }
+    async function register() {
+      const username = document.getElementById("u-input").value.trim();
+      const password = document.getElementById("p-input").value;
+      const r = await fetch("/api/auth/register", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
       });
-      const data = await res.json();
-      if (!res.ok) return (document.getElementById('authMsg').textContent = data.error || 'Lỗi');
-      setToken(data.token);
-      document.getElementById('authModal').classList.add('hidden');
-      document.getElementById('authModal').classList.remove('flex');
-      loadMe();
-    };
-    document.getElementById('btnLogout').onclick = () => { setToken(''); customer = null; location.reload(); };
-    document.getElementById('btnLookup').onclick = async () => {
-      const code = document.getElementById('lookupCode').value.trim();
-      if (!code) return;
-      const res = await fetch('/api/orders/' + encodeURIComponent(code));
-      const data = await res.json();
-      const box = document.getElementById('lookupBox');
-      box.classList.remove('hidden');
-      if (!res.ok) return (box.innerHTML = `<span class="text-rose-300">${escapeHtml(data.error)}</span>`);
-      box.innerHTML = `<b>${data.order_code}</b> — ${escapeHtml(data.title)} (${fmt(data.amount)}) • Trạng thái: <b>${data.status}</b>` +
-        (data.credentials ? `<div class="mt-1 text-teal-200">Acc: <code>${escapeHtml(data.credentials)}</code></div>` : '');
-    };
-    document.querySelectorAll('.nav-btn').forEach((btn) => {
-      btn.onclick = () => {
-        activeCat = btn.dataset.cat;
-        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('bg-cyan-400/20', 'text-cyan-200'));
-        btn.classList.add('bg-cyan-400/20', 'text-cyan-200');
-        renderAccs();
-      };
-    });
-
-    renderFilters();
-    loadAccounts();
+      const d = await r.json();
+      alert(d.error || "Đăng ký xong, bấm Đăng nhập.");
+    }
+    async function login() {
+      const username = document.getElementById("u-input").value.trim();
+      const password = document.getElementById("p-input").value;
+      const r = await fetch("/api/auth/login", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+      const d = await r.json();
+      if (!r.ok) return alert(d.error);
+      await loadMe();
+    }
+    async function logout() {
+      await fetch("/api/auth/logout", { method: "POST" });
+      me = null;
+      document.getElementById("user-chip").textContent = "Khách vãng lai";
+      document.getElementById("balance-val").textContent = "0đ";
+      document.getElementById("auth-toggle").textContent = "Đăng nhập";
+      document.getElementById("my-rows").innerHTML = "";
+    }
+    async function loadMe() {
+      const r = await fetch("/api/me");
+      if (!r.ok) return;
+      const d = await r.json();
+      me = d.user;
+      document.getElementById("user-chip").textContent = me.username;
+      document.getElementById("balance-val").textContent = fmt(me.balance);
+      document.getElementById("auth-toggle").textContent = "Đăng xuất";
+      document.getElementById("auth-card").style.display = "none";
+      document.getElementById("my-rows").innerHTML = d.deposits.map((x) => `
+        <tr><td><b>${x.code}</b></td><td>${fmt(x.amount)}</td><td class="${x.status}">${x.status}</td><td>${x.note || ""}</td><td>${x.created_at}</td></tr>
+      `).join("") || `<tr><td colspan="5" class="muted">Chưa có đơn nạp</td></tr>`;
+    }
+    function openDeposit() {
+      if (!me) return alert("Vui lòng đăng nhập trước.");
+      document.getElementById("step-1").style.display = "block";
+      document.getElementById("step-2").style.display = "none";
+      document.getElementById("deposit-modal").style.display = "flex";
+    }
+    function closeDeposit() { document.getElementById("deposit-modal").style.display = "none"; }
+    function setAmt(v) { document.getElementById("amt-input").value = v; }
+    async function createDeposit() {
+      const amount = Math.floor(Number(document.getElementById("amt-input").value));
+      if (!Number.isFinite(amount) || amount < MIN_AMT) return alert("Tối thiểu 100.000đ");
+      if (amount > MAX_AMT) return alert("Tối đa 5.000.000đ");
+      const r = await fetch("/api/deposits", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount })
+      });
+      const d = await r.json();
+      if (!r.ok) return alert(d.error);
+      const url = `https://img.vietqr.io/image/${BANK_ID}-${ACCOUNT_NO}-compact2.png?amount=${d.amount}&addInfo=${encodeURIComponent(d.code)}&accountName=${encodeURIComponent(ACCOUNT_NAME)}`;
+      document.getElementById("qr-img").src = url;
+      document.getElementById("qr-amt").textContent = fmt(d.amount);
+      document.getElementById("qr-code").textContent = d.code;
+      document.getElementById("step-1").style.display = "none";
+      document.getElementById("step-2").style.display = "block";
+    }
+    function copyCode() {
+      navigator.clipboard.writeText(document.getElementById("qr-code").textContent);
+      alert("Đã copy nội dung chuyển khoản!");
+    }
+    async function doneDeposit() { closeDeposit(); await loadMe(); }
     loadMe();
-    loadSupport();
-    setInterval(loadSupport, 4000);
+    loadChat();
   </script>
 </body>
 </html>
